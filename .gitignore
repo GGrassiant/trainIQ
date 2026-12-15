@@ -3,6 +3,9 @@ dist/
 .DS_Store
 *.log
 
+# Local AI tooling
+/.opencode/
+
 # Next.js
 apps/web/.next/
 apps/web/out/

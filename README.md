@@ -59,13 +59,10 @@ removed in ESLint 9, including in its flat config.
 
 ## AI-assisted development
 
-TrainIQ is intentionally developed with an AI-assisted workflow.
-
-ChatGPT is used for product thinking and technical design, Claude Code for
-implementation, and Codex for independent code review.
-
-Product decisions, architecture, verification, and Git history remain owned by
-the project author. AI tools are development tools, not runtime dependencies.
+[`AGENTS.md`](AGENTS.md) records shared project conventions. Contributors can
+optionally use OpenCode or OpenChamber with a local, read-only Reviewer agent
+for independent code review. Tool-specific local configurations are not
+versioned or required to develop TrainIQ.
 
 ## Previous prototype
 
