@@ -1,38 +1,73 @@
 # TrainIQ
 
-See [ROADMAP.md](ROADMAP.md) for the current product direction.
+**Train smarter. Keep it simple.**
 
-TrainIQ is an experimental training-planning app built with:
+TrainIQ is a multidisciplinary training copilot that helps athletes stay
+consistent as training meets real life. It favors structure over rigidity,
+consistency over optimization, and adaptation over prescription. The athlete
+stays in control of training decisions.
 
-- Next.js
-- React Native
-- TypeScript
-- pnpm workspaces
+**Configure. Plan weekly. Adapt daily. Sync automatically.**
 
-The project is intentionally starting from a minimal working monorepo. The goal
-is to add product and architecture incrementally, only when a concrete need
-appears.
+## Product preview
 
-## Apps
+These **product concepts** show the intended experience. They are not
+screenshots of implemented features.
 
-- `apps/web` — Next.js
-- `apps/mobile` — React Native Community CLI (no Expo)
+### Mobile — daily training companion
+
+See what's planned in **Today**, follow weekly progress in **My Week**, and
+review goals and routines in **My Profile**.
+
+![TrainIQ mobile product concept showing Today, My Week, and My Profile](docs/design/mobile-concept.png)
+
+### Web — training control center
+
+Set goals and preferences, manage seasonal routines, review weekly plans,
+and check the Intervals.icu connection.
+
+![TrainIQ web product concept showing weekly planning, goals, routines, and sync status](docs/design/web-concept.png)
+
+## Current status and stack
+
+Both apps show a **read-only Intervals.icu training overview**: Fitness,
+Fatigue, Form, and recent activities. Planning, recommendations, calendar
+publishing, and automatic reconciliation are roadmap capabilities.
+
+| Area | Implemented today | Proposed or under evaluation |
+| --- | --- | --- |
+| Web | Next.js, React, TypeScript | TanStack Start and TanStack Router |
+| Mobile | React Native Community CLI (no Expo), TypeScript, TanStack Query | Same platform; distinct daily training experience |
+| Backend and data | Node.js via Next.js, JSON endpoint for mobile, server-side Intervals.icu reads | tRPC, Zod, PostgreSQL |
+| Automation and AI | Not implemented | Bounded Rails automation; TanStack AI as a candidate |
+| Development and quality | pnpm workspace, Vitest, Jest, GitHub Actions CI | Deployment and AI evaluation |
+
+The web app reads from a server-only Intervals.icu integration. Mobile calls
+the web app's JSON endpoint, so the Intervals.icu key stays on the server. See
+the [roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
+and the [product roadmap](ROADMAP.md#product-direction).
+
+**Trusted local development only.** The web page and mobile API have no
+TrainIQ access controls today. Keep real athlete data within trusted local
+development until access control is implemented.
 
 ## Development
 
-Requires Node.js 22 (>= 22.13), 24 (>= 24.3), or >= 26, and pnpm (`corepack enable` picks up the pinned
-version).
+Requires Node.js 22 (>= 22.13), 24 (>= 24.3), or >= 26, and pnpm 10.34.6
+(pinned in `package.json`). If Corepack is installed, run `corepack enable` to
+use the pinned version. If your Node.js installation does not bundle Corepack,
+install Corepack separately before enabling it, or install pnpm 10.34.6 directly.
 
 ```sh
 pnpm install
 ```
 
-Web app (http://localhost:3000). Copy `apps/web/.env.example` to
-`apps/web/.env.local` and set `INTERVALS_API_KEY` (Intervals.icu → Settings →
-Developer Settings), then:
+Web app for trusted local development (http://127.0.0.1:3000).
+Copy `apps/web/.env.example` to `apps/web/.env.local` and set
+`INTERVALS_API_KEY` (Intervals.icu → Settings → Developer Settings), then:
 
 ```sh
-pnpm --filter web dev
+pnpm --filter web dev --hostname 127.0.0.1
 ```
 
 Mobile app (iOS needs Xcode and Ruby/Bundler):
@@ -43,33 +78,36 @@ pnpm --filter mobile start   # Metro
 pnpm --filter mobile ios     # or: pnpm --filter mobile android
 ```
 
+Mobile currently calls `http://localhost:3000`. Android emulators and physical
+devices may require a different host mapping or port forwarding to reach the
+local web server.
+
 ## Checks
 
 ```sh
 pnpm -r run lint
+pnpm --filter mobile format:check
 pnpm -r run typecheck
 pnpm --filter mobile test
 pnpm --filter web test
+pnpm --filter web build
 ```
 
-TypeScript is pinned to 5.9.3 in both apps; no shared config is needed.
-ESLint remains separate (Web 9, Mobile 8) because React Native 0.87.1
-depends on eslint-plugin-ft-flow 2.x, which requires ESLint 8 and uses APIs
-removed in ESLint 9, including in its flat config.
+[GitHub Actions CI](.github/workflows/ci.yml) runs these checks on pull requests
+and pushes to `main`, using a frozen lockfile.
 
 ## AI-assisted development
 
-[`AGENTS.md`](AGENTS.md) records shared project conventions. Contributors can
-optionally use OpenCode or OpenChamber with a local, read-only Reviewer agent
-for independent code review. Tool-specific local configurations are not
-versioned or required to develop TrainIQ.
+[`AGENTS.md`](AGENTS.md) records shared project conventions. An optional
+workflow is to scope the product change with the author, investigate in
+OpenChamber Plan, implement a small change in Build, and use a local,
+read-only Reviewer for independent review. Local agent configurations and
+skills are optional.
+
+The project author owns product and architectural decisions, verifies changes,
+and manages Git history, including commits, pushes, and merges.
 
 ## Previous prototype
 
-TrainIQ previously explored a more ambitious architecture including adaptive
-weekly planning, Intervals.icu integration, weather, tRPC and authentication.
-That implementation was intentionally reset after the architecture grew faster
-than the product.
-
-See [`docs/archive/original-vision.md`](docs/archive/original-vision.md) for the
-original direction and lessons learned.
+The [prototype archive](docs/archive/original-vision.md) explains why TrainIQ
+was reset to a small working monorepo and what the project learned from it.
