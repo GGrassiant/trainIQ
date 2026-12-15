@@ -25,7 +25,8 @@ contracts, providers or feature folders. An abstraction has to earn its place.
 - iOS native dependencies use the CocoaPods version pinned through Bundler
   (`bundle exec pod install` in `apps/mobile/ios`).
 - Do not commit, push, create tags, or rewrite Git history unless explicitly requested in the current turn.
-- Never commit secrets or `.env*` files.
+- Never commit secrets. The only `.env*` files allowed in Git are non-secret
+  `.env.example` templates.
 
 ## Application architecture
 
