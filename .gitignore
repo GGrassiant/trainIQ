@@ -22,7 +22,6 @@ apps/mobile/android/app/build/
 # TypeScript
 *.tsbuildinfo
 
-# env files (per-app .gitignore files handle their own exceptions, e.g. .env.example)
-.env
-.env.local
-.env.*.local
+# Ignore local environment files; keep non-secret templates versionable.
+.env*
+!.env.example
