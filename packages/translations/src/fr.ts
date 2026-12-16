@@ -4,6 +4,7 @@ export const fr = {
   overview: {
     trainingState: "État de forme",
     recentActivities: "Activités récentes",
+    loading: "Chargement des données d’entraînement",
     empty: "Aucune activité pour le moment.",
     loadError: "Impossible de charger les données d’entraînement.",
   },
@@ -18,6 +19,7 @@ export const fr = {
     type: "Type",
     movingTime: "Temps en mouvement",
     load: "Charge",
+    loadValue: "Charge\u00a0: {{value}}",
     detailsUnavailable: "Détails de l’activité indisponibles.",
   },
   activityTypes: {

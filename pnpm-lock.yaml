@@ -17,12 +17,24 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.104.2
         version: 5.104.2(react@19.2.3)
+      '@trainiq/translations':
+        specifier: workspace:*
+        version: link:../../packages/translations
+      i18next:
+        specifier: 27.2.13
+        version: 27.2.13(typescript@5.9.3)
       react:
         specifier: 19.2.3
         version: 19.2.3
+      react-i18next:
+        specifier: 18.0.3
+        version: 18.0.3(@types/react@19.2.18)(i18next@27.2.13(typescript@5.9.3))(react@19.2.3)(typescript@5.9.3)
       react-native:
         specifier: 0.87.1
         version: 0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3)
+      react-native-localize:
+        specifier: 3.8.1
+        version: 3.8.1(react-native@0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
       react-native-safe-area-context:
         specifier: ^5.5.2
         version: 5.9.1(react-native@0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3)
@@ -3482,6 +3494,16 @@ packages:
 
   react-is@19.3.0:
     resolution: {integrity: sha512-UpMYezM4v5/18F28aC66AEsjXIgE02kyEMH6yLdgLXu/UTfa1Ntwck/nNLrbqJsEXW7gPb0coNO9FQse9WTovA==}
+
+  react-native-localize@3.8.1:
+    resolution: {integrity: sha512-ma8FDtv2pFfI2PYDHfmE1AVNMffCucjd2BDrCQti9tWxAgZH12iwLPAwcDtYLnKyOMNYUeDjj1aIuYsk2WyLFg==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+      react-native-macos: '*'
+    peerDependenciesMeta:
+      react-native-macos:
+        optional: true
 
   react-native-safe-area-context@5.9.1:
     resolution: {integrity: sha512-Zpx9Iwg6VhgNarWFpcIM61xK2lUbSfSXemQUmcvOVRpux49lJsUompY1S3E5jKUJbLq233qEpj28DgmXVsgZMQ==}
@@ -8493,6 +8515,15 @@ snapshots:
       react: 19.2.8
       scheduler: 0.27.0
 
+  react-i18next@18.0.3(@types/react@19.2.18)(i18next@27.2.13(typescript@5.9.3))(react@19.2.3)(typescript@5.9.3):
+    dependencies:
+      html-parse-stringify: 4.0.1
+      i18next: 27.2.13(typescript@5.9.3)
+      react: 19.2.3
+    optionalDependencies:
+      '@types/react': 19.2.18
+      typescript: 5.9.3
+
   react-i18next@18.0.3(@types/react@19.2.18)(i18next@27.2.13(typescript@5.9.3))(react@19.2.8)(typescript@5.9.3):
     dependencies:
       html-parse-stringify: 4.0.1
@@ -8507,6 +8538,11 @@ snapshots:
   react-is@18.3.1: {}
 
   react-is@19.3.0: {}
+
+  react-native-localize@3.8.1(react-native@0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3):
+    dependencies:
+      react: 19.2.3
+      react-native: 0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3)
 
   react-native-safe-area-context@5.9.1(react-native@0.87.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.87.1(@babel/core@7.29.7))(@types/react@19.2.18)(react@19.2.3))(react@19.2.3):
     dependencies:
