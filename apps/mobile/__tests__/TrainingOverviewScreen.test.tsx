@@ -97,6 +97,31 @@ test('shows missing values as a dash', async () => {
   expect(screen.getAllByText('—')).toHaveLength(4);
 });
 
+test('shows the activity date and explains why restricted details are missing', async () => {
+  const overview: TrainingOverview = {
+    trainingState: { fitness: 50, fatigue: 40, form: 10 },
+    recentActivities: [
+      {
+        id: 'i1',
+        name: null,
+        type: null,
+        startDateLocal: '2026-12-15T18:30:00',
+        movingTimeSeconds: null,
+        trainingLoad: null,
+        detailsRestricted: true,
+      },
+    ],
+  };
+
+  await renderScreen(Response.json(overview));
+
+  expect(
+    await screen.findByText('Activity details unavailable.'),
+  ).toBeOnTheScreen();
+  expect(screen.getByText('Dec 15')).toBeOnTheScreen();
+  expect(screen.queryByText(/—/)).not.toBeOnTheScreen();
+});
+
 test('says when there are no recent activities', async () => {
   const overview: TrainingOverview = {
     trainingState: { fitness: 50, fatigue: 40, form: 10 },

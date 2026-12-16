@@ -79,6 +79,16 @@ function ActivityRow({
     activity.startDateLocal === null
       ? MISSING
       : formatLocalActivityDate(activity.startDateLocal, LOCALE);
+
+  if (activity.detailsRestricted) {
+    return (
+      <View style={styles.activity}>
+        <Text style={color}>{date}</Text>
+        <Text style={color}>Activity details unavailable.</Text>
+      </View>
+    );
+  }
+
   const duration =
     activity.movingTimeSeconds === null
       ? MISSING

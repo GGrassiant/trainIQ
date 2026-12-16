@@ -38,13 +38,16 @@ publishing, and automatic reconciliation are roadmap capabilities.
 | --- | --- | --- |
 | Web | TanStack Start, TanStack Router, Vite, React, TypeScript | TanStack Query when needed |
 | Mobile | React Native Community CLI (no Expo), TypeScript, TanStack Query | Same platform; distinct daily training experience |
-| Backend and data | Node.js via TanStack Start and Nitro, JSON endpoint for mobile, server-side Intervals.icu reads | tRPC, Zod, PostgreSQL |
+| Backend and data | Node.js via TanStack Start and Nitro, JSON endpoint for mobile, server-side Intervals.icu reads validated with Zod | tRPC, PostgreSQL |
 | Automation and AI | Not implemented | Bounded Rails automation; TanStack AI as a candidate |
 | Development and quality | pnpm workspace, Vitest, Jest, GitHub Actions CI | Deployment and AI evaluation |
 
 The web app reads from a server-only Intervals.icu integration. Mobile calls
-the web app's JSON endpoint, so the Intervals.icu key stays on the server. See
-the [roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
+the web app's JSON endpoint, so the Intervals.icu key stays on the server.
+`GET /api/training-overview` includes `detailsRestricted: true` only for
+restricted activities; their dates remain available and their detail fields
+are `null`. See the
+[roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
 and the [product roadmap](ROADMAP.md#product-direction).
 
 **Trusted local development only.** The web page and mobile API have no

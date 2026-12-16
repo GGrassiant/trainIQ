@@ -2,21 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getTrainingOverview } from "./intervals.server";
 
 type IntervalsResponses = {
-  athlete: object;
-  wellness?: object;
-  activities?: object[];
+  athlete: unknown;
+  wellness?: unknown;
+  activities?: unknown;
 };
 
-function mockIntervals(responses: IntervalsResponses) {
+function mockIntervals({ athlete, wellness = {}, activities = [] }: IntervalsResponses) {
   const fetchMock = vi.fn(async (url: string) => {
     const { pathname } = new URL(url);
     if (pathname.includes("/wellness/")) {
-      return Response.json(responses.wellness ?? {});
+      return Response.json(wellness);
     }
     if (pathname.endsWith("/activities")) {
-      return Response.json(responses.activities ?? []);
+      return Response.json(activities);
     }
-    return Response.json(responses.athlete);
+    return Response.json(athlete);
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -50,14 +50,15 @@ describe("getTrainingOverview", () => {
     expect(requestedPaths(fetchMock)).toContain("/api/v1/athlete/0/wellness/2026-10-10");
   });
 
-  it("returns null without requesting wellness when the athlete has no timezone", async () => {
-    const fetchMock = mockIntervals({ athlete: {} });
+  it.each([{}, { timezone: "Unknown/Zone" }])(
+    "returns null without requesting wellness for athlete data %j",
+    async (athlete) => {
+      const fetchMock = mockIntervals({ athlete });
 
-    const overview = await getTrainingOverview();
-
-    expect(overview).toBeNull();
-    expect(requestedPaths(fetchMock)).toEqual(["/api/v1/athlete/0"]);
-  });
+      await expect(getTrainingOverview()).resolves.toBeNull();
+      expect(requestedPaths(fetchMock)).toEqual(["/api/v1/athlete/0"]);
+    },
+  );
 
   it("computes Form from unrounded CTL and ATL", async () => {
     mockIntervals({
@@ -79,6 +80,98 @@ describe("getTrainingOverview", () => {
     const overview = await getTrainingOverview();
 
     expect(overview?.recentActivities[0].trainingLoad).toBe(0);
+  });
+
+  it("preserves restricted and ordinary sparse activities without exposing provider fields", async () => {
+    mockIntervals({
+      athlete: { timezone: "America/Toronto" },
+      wellness: { ctl: 0, atl: null },
+      activities: [
+        {
+          id: "1",
+          start_date_local: "2026-12-15T18:30:00",
+          source: "STRAVA",
+          _note: "Different provider wording",
+        },
+        { id: "i2", source: "STRAVA", name: null, moving_time: null },
+        { id: "i3", source: "STRAVA", _note: "Another note", moving_time: 0, icu_training_load: 0 },
+      ],
+    });
+
+    await expect(getTrainingOverview()).resolves.toEqual({
+      trainingState: { fitness: 0, fatigue: null, form: null },
+      recentActivities: [
+        {
+          id: "1",
+          name: null,
+          type: null,
+          startDateLocal: "2026-12-15T18:30:00",
+          movingTimeSeconds: null,
+          trainingLoad: null,
+          detailsRestricted: true,
+        },
+        {
+          id: "i2",
+          name: null,
+          type: null,
+          startDateLocal: null,
+          movingTimeSeconds: null,
+          trainingLoad: null,
+        },
+        {
+          id: "i3",
+          name: null,
+          type: null,
+          startDateLocal: null,
+          movingTimeSeconds: 0,
+          trainingLoad: 0,
+        },
+      ],
+    });
+  });
+
+  it.each([
+    { wellness: { ctl: "50" } },
+    { activities: { id: "not-an-array" } },
+    { activities: [{ id: "valid" }, { id: " " }] },
+    { activities: [{ id: "invalid-date", start_date_local: "2026-02-29T12:00:00" }] },
+    { activities: [{ id: "utc-date", start_date_local: "2026-12-15T18:30:00Z" }] },
+    { activities: [{ id: "invalid-duration", moving_time: -1 }] },
+    { activities: [{ id: "invalid-load", icu_training_load: "0" }] },
+    { activities: [{ id: "restricted-without-date", source: "STRAVA", _note: "Unavailable" }] },
+  ])("rejects the entire overview for malformed data %j", async (responses) => {
+    mockIntervals({
+      athlete: { timezone: "America/Toronto" },
+      ...responses,
+    });
+
+    await expect(getTrainingOverview()).resolves.toBeNull();
+  });
+
+  it("returns null when the shared overview deadline aborts the upstream requests", async () => {
+    const timeout = new AbortController();
+    const createTimeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    const fetchMock = vi.fn(async (url: string, { signal }: RequestInit) => {
+      if (new URL(url).pathname.endsWith("/athlete/0")) {
+        return Response.json({ timezone: "America/Toronto" });
+      }
+
+      return new Promise<Response>((_, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const overview = getTrainingOverview();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(createTimeout).toHaveBeenCalledExactlyOnceWith(10_000);
+    fetchMock.mock.calls.forEach(([, init]) => {
+      expect(init.signal).toBe(timeout.signal);
+    });
+
+    timeout.abort();
+
+    await expect(overview).resolves.toBeNull();
   });
 
   it("logs only a fixed diagnostic when an upstream error contains sensitive data", async () => {
