@@ -1,21 +1,28 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createRootRouteWithContext, HeadContent, Scripts, useRouteContext } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
+import { I18nextProvider } from "react-i18next";
+import { createI18n } from "../lib/i18n/i18n";
+import type { AppLocale } from "../lib/i18n/locale";
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const { locale } = useRouteContext({ from: "__root__" });
+  const [i18n] = useState(() => createI18n(locale.language));
+
   return (
-    <html lang="en">
+    <html lang={locale.tag}>
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
         <Scripts />
       </body>
     </html>
   );
 }
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ locale: AppLocale }>()({
+  headers: () => ({ Vary: "Accept-Language" }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

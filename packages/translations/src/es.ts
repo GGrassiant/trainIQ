@@ -1,0 +1,29 @@
+import type { en } from "./en";
+
+export const es = {
+  overview: {
+    trainingState: "Estado de forma",
+    recentActivities: "Actividades recientes",
+    empty: "Todavía no hay actividades.",
+    loadError: "No se pudieron cargar los datos de entrenamiento.",
+  },
+  metrics: {
+    fitness: "Condición física",
+    fatigue: "Fatiga",
+    form: "Frescura",
+  },
+  activity: {
+    date: "Fecha",
+    name: "Nombre",
+    type: "Tipo",
+    movingTime: "Tiempo en movimiento",
+    load: "Carga",
+    detailsUnavailable: "Los detalles de la actividad no están disponibles.",
+  },
+  activityTypes: {
+    WeightTraining: "Entrenamiento de fuerza",
+    Ride: "Ciclismo",
+    VirtualRide: "Ciclismo virtual",
+    Run: "Carrera a pie",
+  },
+} satisfies typeof en;
