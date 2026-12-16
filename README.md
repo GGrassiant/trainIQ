@@ -31,32 +31,48 @@ and check the Intervals.icu connection.
 ## Current status and stack
 
 Both apps show a **read-only Intervals.icu training overview**: Fitness,
-Fatigue, Form, and recent activities. Planning, recommendations, calendar
-publishing, and automatic reconciliation are roadmap capabilities.
+Fatigue, Form, and recent activities.
 
-| Area | Implemented today | Proposed or under evaluation |
-| --- | --- | --- |
-| Web | TanStack Start, TanStack Router, Vite, React, TypeScript | TanStack Query when needed |
-| Mobile | React Native Community CLI (no Expo), TypeScript, TanStack Query | Same platform; distinct daily training experience |
-| Backend and data | Node.js via TanStack Start and Nitro, JSON endpoint for mobile, server-side Intervals.icu reads validated with Zod | tRPC, PostgreSQL |
-| Automation and AI | Not implemented | Bounded Rails automation; TanStack AI as a candidate |
-| Development and quality | pnpm workspace, Vitest, Jest, GitHub Actions CI | Deployment and AI evaluation |
+| Area | Implemented today |
+| --- | --- |
+| Web | React and TypeScript, TanStack Start and TanStack Router, Vite, and Node.js via Nitro |
+| Mobile | React and TypeScript, React Native Community CLI (no Expo), and TanStack Query |
+| Backend and data | Server-side Intervals.icu reads validated with Zod, a JSON endpoint for Mobile, and handling for canceled incoming HTTP requests |
+| Internationalization | Shared English, French, and Spanish catalogues; automatic language detection and regional formatting on Web and Mobile |
+| Development and quality | pnpm workspace, automated tests with Vitest and Jest, and GitHub Actions CI |
 
 The web app reads from a server-only Intervals.icu integration. Mobile calls
 the web app's JSON endpoint, so the Intervals.icu key stays on the server.
 `GET /api/training-overview` includes `detailsRestricted: true` only for
 restricted activities; their dates remain available and their detail fields
-are `null`. See the
-[roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
-and the [product roadmap](ROADMAP.md#product-direction).
+are `null`. See the [architecture notes](ROADMAP.md#proposed-target-architecture)
+for the current data flow and the options under evaluation.
 
-Web and Mobile display English, French, or Spanish based on browser and device
-language preferences, with English as the fallback and regional date and number
-formats. Both apps use the catalogues in `packages/translations`.
+Web reads browser language preferences; Mobile reads device preferences. Both
+apps use the catalogues in `packages/translations` and fall back to English.
 
 **Trusted local development only.** The web page and mobile API have no
 TrainIQ access controls today. Keep real athlete data within trusted local
 development until access control is implemented.
+
+## V1 roadmap
+
+TrainIQ V1 will help athletes set goals and seasonal routines, plan a flexible
+training week, and adapt individual sessions as time, readiness, and weather
+change. Athletes will review changes before TrainIQ publishes workouts to
+Intervals.icu.
+
+- **Native Mobile:** Start with haptics in a custom Turbo Native Module. Use
+  React Native Codegen for typed interfaces, Swift and Objective-C++ on iOS,
+  and Kotlin on Android. Add Apple Health and Health Connect integration as
+  a separate step.
+- **Backend and recommendations:** Use Ruby on Rails for a concrete backend
+  feature. Build AI-assisted recommendations with structured outputs,
+  validation, and evaluation.
+- **Developer workflow:** Develop specialized agents and reusable skills for
+  scoped work, code review, and verification.
+
+See [ROADMAP.md](ROADMAP.md) for V1 milestones, open decisions, and post-V1 ideas.
 
 ## Development
 
