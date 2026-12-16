@@ -13,6 +13,7 @@ export type Activity = {
   startDateLocal: string | null;
   movingTimeSeconds: number | null;
   trainingLoad: number | null;
+  detailsRestricted?: true;
 };
 
 export type TrainingOverview = {

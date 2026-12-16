@@ -70,18 +70,24 @@ function Home() {
                         ? MISSING
                         : formatLocalActivityDate(activity.startDateLocal, LOCALE)}
                     </td>
-                    <td>{activity.name ?? MISSING}</td>
-                    <td>{activity.type ?? MISSING}</td>
-                    <td>
-                      {activity.movingTimeSeconds === null
-                        ? MISSING
-                        : formatActivityDuration(activity.movingTimeSeconds, LOCALE)}
-                    </td>
-                    <td>
-                      {activity.trainingLoad === null
-                        ? MISSING
-                        : numberFormat.format(activity.trainingLoad)}
-                    </td>
+                    {activity.detailsRestricted ? (
+                      <td colSpan={4}>Activity details unavailable.</td>
+                    ) : (
+                      <>
+                        <td>{activity.name ?? MISSING}</td>
+                        <td>{activity.type ?? MISSING}</td>
+                        <td>
+                          {activity.movingTimeSeconds === null
+                            ? MISSING
+                            : formatActivityDuration(activity.movingTimeSeconds, LOCALE)}
+                        </td>
+                        <td>
+                          {activity.trainingLoad === null
+                            ? MISSING
+                            : numberFormat.format(activity.trainingLoad)}
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
