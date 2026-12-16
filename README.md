@@ -50,6 +50,11 @@ are `null`. See the
 [roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
 and the [product roadmap](ROADMAP.md#product-direction).
 
+Web displays English, French, or Spanish based on the browser’s language preferences,
+with English as the fallback and regional date and number formats. The
+catalogues live in `packages/translations`. The Mobile app and its JSON API
+are unchanged.
+
 **Trusted local development only.** The web page and mobile API have no
 TrainIQ access controls today. Keep real athlete data within trusted local
 development until access control is implemented.
@@ -64,6 +69,9 @@ install Corepack separately before enabling it, or install pnpm 10.34.6 directly
 ```sh
 pnpm install
 ```
+
+The root React pin keeps Mobile’s React version hoisted for native tooling.
+Web uses the React version pinned in `apps/web/package.json`.
 
 Web app for trusted local development (http://127.0.0.1:3000).
 Copy `apps/web/.env.example` to `apps/web/.env.local` and set

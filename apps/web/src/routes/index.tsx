@@ -1,91 +1,71 @@
 import { createFileRoute, useLoaderData } from '@tanstack/react-router';
-import { formatLocalActivityDate } from '../lib/formatters/date';
-import { formatActivityDuration } from '../lib/formatters/duration';
+import { useTranslation } from 'react-i18next';
+import { formatTrainingOverview } from '../lib/formatters/training-overview';
+import { isKnownActivityType } from '../lib/i18n/i18n';
 import { loadTrainingOverview } from '../lib/training-overview.functions';
 
-const LOCALE = 'en-US';
-const MISSING = '—';
+function ActivityType({ type }: { type: string | null }) {
+  const { t } = useTranslation();
 
-const numberFormat = new Intl.NumberFormat(LOCALE);
+  if (type === null) return '—';
+  return isKnownActivityType(type) ? t(`activityTypes.${type}`) : type;
+}
 
 function Home() {
+  const { t } = useTranslation();
   const overview = useLoaderData({ from: '/' });
   return (
     <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
       <h1>TrainIQ</h1>
 
       {overview === null ? (
-        <p>Unable to load training data.</p>
+        <p>{t('overview.loadError')}</p>
       ) : (
         <>
-          <h2>Current training state</h2>
+          <h2>{t('overview.trainingState')}</h2>
           <table style={{ textAlign: 'left', borderSpacing: '1.5rem 0.25rem' }}>
             <tbody>
               <tr>
-                <th scope="row">Fitness</th>
-                <td>
-                  {overview.trainingState.fitness === null
-                    ? MISSING
-                    : numberFormat.format(overview.trainingState.fitness)}
-                </td>
+                <th scope="row">{t('metrics.fitness')}</th>
+                <td>{overview.trainingState.fitness}</td>
               </tr>
               <tr>
-                <th scope="row">Fatigue</th>
-                <td>
-                  {overview.trainingState.fatigue === null
-                    ? MISSING
-                    : numberFormat.format(overview.trainingState.fatigue)}
-                </td>
+                <th scope="row">{t('metrics.fatigue')}</th>
+                <td>{overview.trainingState.fatigue}</td>
               </tr>
               <tr>
-                <th scope="row">Form</th>
-                <td>
-                  {overview.trainingState.form === null
-                    ? MISSING
-                    : numberFormat.format(overview.trainingState.form)}
-                </td>
+                <th scope="row">{t('metrics.form')}</th>
+                <td>{overview.trainingState.form}</td>
               </tr>
             </tbody>
           </table>
 
-          <h2>Recent activities</h2>
+          <h2>{t('overview.recentActivities')}</h2>
           {overview.recentActivities.length === 0 ? (
-            <p>No activities yet.</p>
+            <p>{t('overview.empty')}</p>
           ) : (
             <table style={{ textAlign: 'left', borderSpacing: '1.5rem 0.25rem' }}>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Moving time</th>
-                  <th>Load</th>
+                  <th>{t('activity.date')}</th>
+                  <th>{t('activity.name')}</th>
+                  <th>{t('activity.type')}</th>
+                  <th>{t('activity.movingTime')}</th>
+                  <th>{t('activity.load')}</th>
                 </tr>
               </thead>
               <tbody>
                 {overview.recentActivities.map((activity) => (
                   <tr key={activity.id}>
-                    <td>
-                      {activity.startDateLocal === null
-                        ? MISSING
-                        : formatLocalActivityDate(activity.startDateLocal, LOCALE)}
-                    </td>
+                    <td>{activity.date}</td>
                     {activity.detailsRestricted ? (
-                      <td colSpan={4}>Activity details unavailable.</td>
+                      <td colSpan={4}>{t('activity.detailsUnavailable')}</td>
                     ) : (
                       <>
-                        <td>{activity.name ?? MISSING}</td>
-                        <td>{activity.type ?? MISSING}</td>
-                        <td>
-                          {activity.movingTimeSeconds === null
-                            ? MISSING
-                            : formatActivityDuration(activity.movingTimeSeconds, LOCALE)}
-                        </td>
-                        <td>
-                          {activity.trainingLoad === null
-                            ? MISSING
-                            : numberFormat.format(activity.trainingLoad)}
-                        </td>
+                        <td>{activity.name}</td>
+                        <td><ActivityType type={activity.type} /></td>
+                        <td>{activity.duration}</td>
+                        <td>{activity.load}</td>
                       </>
                     )}
                   </tr>
@@ -100,16 +80,21 @@ function Home() {
 }
 
 function TrainingOverviewError() {
+  const { t } = useTranslation();
+
   return (
     <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
       <h1>TrainIQ</h1>
-      <p>Unable to load training data.</p>
+      <p>{t('overview.loadError')}</p>
     </main>
   );
 }
 
 export const Route = createFileRoute('/')({
-  loader: () => loadTrainingOverview(),
+  loader: async ({ context }) => {
+    const overview = await loadTrainingOverview();
+    return overview === null ? null : formatTrainingOverview(overview, context.locale.tag);
+  },
   component: Home,
   errorComponent: TrainingOverviewError,
 });
