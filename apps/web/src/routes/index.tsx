@@ -1,18 +1,15 @@
-import { connection } from 'next/server';
+import { createFileRoute, useLoaderData } from '@tanstack/react-router';
 import { formatLocalActivityDate } from '../lib/formatters/date';
 import { formatActivityDuration } from '../lib/formatters/duration';
-import { getTrainingOverview } from '../lib/intervals';
+import { loadTrainingOverview } from '../lib/training-overview.functions';
 
 const LOCALE = 'en-US';
 const MISSING = '—';
 
 const numberFormat = new Intl.NumberFormat(LOCALE);
 
-export default async function Home() {
-  await connection();
-
-  const overview = await getTrainingOverview();
-
+function Home() {
+  const overview = useLoaderData({ from: '/' });
   return (
     <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
       <h1>TrainIQ</h1>
@@ -95,3 +92,18 @@ export default async function Home() {
     </main>
   );
 }
+
+function TrainingOverviewError() {
+  return (
+    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
+      <h1>TrainIQ</h1>
+      <p>Unable to load training data.</p>
+    </main>
+  );
+}
+
+export const Route = createFileRoute('/')({
+  loader: () => loadTrainingOverview(),
+  component: Home,
+  errorComponent: TrainingOverviewError,
+});

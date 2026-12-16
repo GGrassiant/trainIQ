@@ -46,3 +46,6 @@ jobs:
 
       - name: Build Web
         run: pnpm --filter web build
+
+      - name: Check generated Web routes
+        run: git diff --exit-code -- apps/web/src/routeTree.gen.ts

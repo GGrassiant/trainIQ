@@ -6,10 +6,6 @@ dist/
 # Local AI tooling
 /.opencode/
 
-# Next.js
-apps/web/.next/
-apps/web/out/
-
 # React Native
 apps/mobile/ios/build/
 apps/mobile/ios/Pods/

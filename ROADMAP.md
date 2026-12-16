@@ -83,7 +83,7 @@ flowchart LR
 
 | Area | Proposed direction |
 | --- | --- |
-| Web | React, TanStack Start, and TanStack Router. Start is the preferred Next.js migration candidate; adoption is open. |
+| Web | Keep React, TanStack Start, and TanStack Router for the planning and configuration back-office. |
 | Mobile | Keep React Native Community CLI. |
 | Server state | TanStack Query, already used on mobile; use on web when client-side server state calls for it. |
 | Primary backend | Node.js and TypeScript own application rules and authorize external actions. |
@@ -120,14 +120,11 @@ and collect user feedback and recommendation acceptance.
    clear and publish the mobile and web concepts for review.
 2. **Address repository security hygiene.** Align secret-file ignore rules,
    preserve safe examples, and verify with representative paths.
-3. **Evaluate a TanStack Start migration.** Validate a minimal equivalent of
-   the current server-rendered overview and mobile endpoint, including
-   server-only credentials, tests, and build. Present findings before migrating.
-4. **Evaluate tRPC.** Compare typed calls from web and mobile with a small
+3. **Evaluate tRPC.** Compare typed calls from web and mobile with a small
    validated JSON contract, including compatibility with older mobile clients.
-5. **Select optional development skills.** Assess what helps with the
+4. **Select optional development skills.** Assess what helps with the
    validated stack without making local tools repository requirements.
-6. **Resume product development.** Choose one web or mobile capability and
+5. **Resume product development.** Choose one web or mobile capability and
    define its observable acceptance criteria before implementation.
 
 ### Later milestones
