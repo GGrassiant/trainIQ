@@ -1,7 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
+import { I18nextProvider } from 'react-i18next';
+import { getLocales } from 'react-native-localize';
 import TrainingOverviewScreen from '../TrainingOverviewScreen';
+import { getDeviceLanguageTag, i18n } from '../i18n';
 import { TrainingOverview } from '../trainingOverview';
+
+jest.mock('react-native-localize', () =>
+  require('react-native-localize/mock/jest'),
+);
 
 async function renderScreen(response: Response) {
   jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
@@ -11,10 +18,16 @@ async function renderScreen(response: Response) {
 
   await render(
     <QueryClientProvider client={queryClient}>
-      <TrainingOverviewScreen />
+      <I18nextProvider i18n={i18n}>
+        <TrainingOverviewScreen />
+      </I18nextProvider>
     </QueryClientProvider>,
   );
 }
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en-US');
+});
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -142,4 +155,133 @@ test('shows an error when the API responds with a failure', async () => {
     await screen.findByText('Unable to load training data.'),
   ).toBeOnTheScreen();
   expect(screen.queryByText('Current training state')).not.toBeOnTheScreen();
+});
+
+const german = {
+  languageCode: 'de',
+  countryCode: 'DE',
+  languageTag: 'de-DE',
+  isRTL: false,
+};
+const french = {
+  languageCode: 'fr',
+  countryCode: 'CA',
+  languageTag: 'fr-CA',
+  isRTL: false,
+};
+const spanish = {
+  languageCode: 'es',
+  countryCode: 'MX',
+  languageTag: 'es-MX',
+  isRTL: false,
+};
+
+test('preserves the Latin America formatting region from the device', () => {
+  jest
+    .mocked(getLocales)
+    .mockReturnValueOnce([
+      { ...spanish, countryCode: 'UN', languageTag: 'es-UN' },
+    ]);
+
+  expect(getDeviceLanguageTag()).toBe('es-419');
+});
+
+test.each([
+  {
+    locales: [german, french, spanish],
+    heading: 'État de forme',
+    ride: '11 oct. · Vélo',
+    unknown: '11 oct. · CustomSport',
+    load: '64 min · Charge\u00a0: 12,5',
+    restricted: 'Détails de l’activité indisponibles.',
+  },
+  {
+    locales: [german, spanish, french],
+    heading: 'Estado de forma',
+    ride: '11 oct · Ciclismo',
+    unknown: '11 oct · CustomSport',
+    load: '64 min · Carga: 12.5',
+    restricted: 'Los detalles de la actividad no están disponibles.',
+  },
+  {
+    locales: [german],
+    heading: 'Current training state',
+    ride: 'Oct 11 · Ride',
+    unknown: 'Oct 11 · CustomSport',
+    load: '64 min · Load 12.5',
+    restricted: 'Activity details unavailable.',
+  },
+])(
+  'renders $heading using the first supported locale or English fallback',
+  async ({ locales, heading, ride, unknown, load, restricted }) => {
+    jest.mocked(getLocales).mockReturnValueOnce(locales);
+    await i18n.changeLanguage(getDeviceLanguageTag());
+
+    const rideActivity = {
+      id: 'ride',
+      name: 'activityTypes.Run',
+      type: 'Ride',
+      startDateLocal: '2026-10-11T23:30:00',
+      movingTimeSeconds: 3827,
+      trainingLoad: 12.5,
+    };
+    const overview: TrainingOverview = {
+      trainingState: { fitness: 50, fatigue: 40, form: 10 },
+      recentActivities: [
+        rideActivity,
+        {
+          ...rideActivity,
+          id: 'unknown',
+          name: 'Lunch training',
+          type: 'CustomSport',
+          trainingLoad: null,
+        },
+        {
+          ...rideActivity,
+          id: 'restricted',
+          name: null,
+          type: null,
+          movingTimeSeconds: null,
+          trainingLoad: null,
+          detailsRestricted: true,
+        },
+      ],
+    };
+
+    await renderScreen(Response.json(overview));
+
+    expect(await screen.findByText(heading)).toBeOnTheScreen();
+    expect(screen.getByText('activityTypes.Run')).toBeOnTheScreen();
+    expect(screen.getByText(ride)).toBeOnTheScreen();
+    expect(screen.getByText(unknown)).toBeOnTheScreen();
+    expect(screen.getByText(load)).toBeOnTheScreen();
+    expect(screen.getByText(restricted)).toBeOnTheScreen();
+  },
+);
+
+test('shows the empty state in French', async () => {
+  await i18n.changeLanguage('fr-CA');
+  await renderScreen(
+    Response.json({
+      trainingState: { fitness: 50, fatigue: 40, form: 10 },
+      recentActivities: [],
+    }),
+  );
+
+  expect(
+    await screen.findByText('Aucune activité pour le moment.'),
+  ).toBeOnTheScreen();
+});
+
+test('shows the local error message in Spanish', async () => {
+  await i18n.changeLanguage('es-MX');
+  await renderScreen(
+    Response.json({ error: 'Unable to load training data.' }, { status: 502 }),
+  );
+
+  expect(
+    await screen.findByText(
+      'No se pudieron cargar los datos de entrenamiento.',
+    ),
+  ).toBeOnTheScreen();
 });

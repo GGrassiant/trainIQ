@@ -2,6 +2,7 @@ export const en = {
   overview: {
     trainingState: "Current training state",
     recentActivities: "Recent activities",
+    loading: "Loading training data",
     empty: "No activities yet.",
     loadError: "Unable to load training data.",
   },
@@ -16,6 +17,7 @@ export const en = {
     type: "Type",
     movingTime: "Moving time",
     load: "Load",
+    loadValue: "Load {{value}}",
     detailsUnavailable: "Activity details unavailable.",
   },
   activityTypes: {

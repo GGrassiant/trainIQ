@@ -50,10 +50,9 @@ are `null`. See the
 [roadmap and proposed architecture](ROADMAP.md#proposed-target-architecture)
 and the [product roadmap](ROADMAP.md#product-direction).
 
-Web displays English, French, or Spanish based on the browser’s language preferences,
-with English as the fallback and regional date and number formats. The
-catalogues live in `packages/translations`. The Mobile app and its JSON API
-are unchanged.
+Web and Mobile display English, French, or Spanish based on browser and device
+language preferences, with English as the fallback and regional date and number
+formats. Both apps use the catalogues in `packages/translations`.
 
 **Trusted local development only.** The web page and mobile API have no
 TrainIQ access controls today. Keep real athlete data within trusted local

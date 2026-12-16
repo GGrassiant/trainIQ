@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { en } from '@trainiq/translations';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   ScrollView,
@@ -10,10 +12,7 @@ import {
 import { formatActivityDuration, formatLocalActivityDate } from './formatters';
 import { Activity, fetchTrainingOverview } from './trainingOverview';
 
-const LOCALE = 'en-US';
 const MISSING = '—';
-
-const numberFormat = new Intl.NumberFormat(LOCALE);
 
 type TextColor = { color: string };
 
@@ -55,17 +54,21 @@ function StatRow({
   color,
 }: {
   label: string;
-  value: number | null;
+  value: string;
   color: TextColor;
 }) {
   return (
     <View style={styles.row}>
       <Text style={[styles.label, color]}>{label}</Text>
-      <Text style={color}>
-        {value === null ? MISSING : numberFormat.format(value)}
-      </Text>
+      <Text style={color}>{value}</Text>
     </View>
   );
+}
+
+function isKnownActivityType(
+  type: string,
+): type is keyof typeof en.activityTypes {
+  return Object.hasOwn(en.activityTypes, type);
 }
 
 function ActivityRow({
@@ -75,16 +78,18 @@ function ActivityRow({
   activity: Activity;
   color: TextColor;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
   const date =
     activity.startDateLocal === null
       ? MISSING
-      : formatLocalActivityDate(activity.startDateLocal, LOCALE);
+      : formatLocalActivityDate(activity.startDateLocal, locale);
 
   if (activity.detailsRestricted) {
     return (
       <View style={styles.activity}>
         <Text style={color}>{date}</Text>
-        <Text style={color}>Activity details unavailable.</Text>
+        <Text style={color}>{t('activity.detailsUnavailable')}</Text>
       </View>
     );
   }
@@ -92,26 +97,31 @@ function ActivityRow({
   const duration =
     activity.movingTimeSeconds === null
       ? MISSING
-      : formatActivityDuration(activity.movingTimeSeconds, LOCALE);
+      : formatActivityDuration(activity.movingTimeSeconds, locale);
   const load =
     activity.trainingLoad === null
       ? MISSING
-      : numberFormat.format(activity.trainingLoad);
+      : new Intl.NumberFormat(locale).format(activity.trainingLoad);
+  let typeLabel = activity.type ?? MISSING;
+  if (activity.type !== null && isKnownActivityType(activity.type)) {
+    typeLabel = t(`activityTypes.${activity.type}`);
+  }
 
   return (
     <View style={styles.activity}>
       <Text style={[styles.label, color]}>{activity.name ?? MISSING}</Text>
       <Text style={color}>
-        {date} · {activity.type ?? MISSING}
+        {date} · {typeLabel}
       </Text>
       <Text style={color}>
-        {duration} · Load {load}
+        {duration} · {t('activity.loadValue', { value: load })}
       </Text>
     </View>
   );
 }
 
 function TrainingOverviewScreen() {
+  const { t, i18n } = useTranslation();
   const isDarkMode = useColorScheme() === 'dark';
   const textColor = { color: isDarkMode ? '#fff' : '#000' };
 
@@ -123,7 +133,7 @@ function TrainingOverviewScreen() {
   if (isPending) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator accessibilityLabel="Loading training data" />
+        <ActivityIndicator accessibilityLabel={t('overview.loading')} />
       </View>
     );
   }
@@ -131,33 +141,44 @@ function TrainingOverviewScreen() {
   if (isError) {
     return (
       <View style={styles.centered}>
-        <Text style={textColor}>Unable to load training data.</Text>
+        <Text style={textColor}>{t('overview.loadError')}</Text>
       </View>
     );
   }
 
   const { trainingState, recentActivities } = data;
+  const numberFormat = new Intl.NumberFormat(i18n.language);
+  const formatStat = (value: number | null) =>
+    value === null ? MISSING : numberFormat.format(value);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={[styles.title, textColor]}>TrainIQ</Text>
 
-      <Text style={[styles.heading, textColor]}>Current training state</Text>
+      <Text style={[styles.heading, textColor]}>
+        {t('overview.trainingState')}
+      </Text>
       <StatRow
-        label="Fitness"
-        value={trainingState.fitness}
+        label={t('metrics.fitness')}
+        value={formatStat(trainingState.fitness)}
         color={textColor}
       />
       <StatRow
-        label="Fatigue"
-        value={trainingState.fatigue}
+        label={t('metrics.fatigue')}
+        value={formatStat(trainingState.fatigue)}
         color={textColor}
       />
-      <StatRow label="Form" value={trainingState.form} color={textColor} />
+      <StatRow
+        label={t('metrics.form')}
+        value={formatStat(trainingState.form)}
+        color={textColor}
+      />
 
-      <Text style={[styles.heading, textColor]}>Recent activities</Text>
+      <Text style={[styles.heading, textColor]}>
+        {t('overview.recentActivities')}
+      </Text>
       {recentActivities.length === 0 ? (
-        <Text style={textColor}>No activities yet.</Text>
+        <Text style={textColor}>{t('overview.empty')}</Text>
       ) : (
         recentActivities.map(activity => (
           <ActivityRow
