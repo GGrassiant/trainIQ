@@ -2,7 +2,7 @@
 
 TrainIQ is a pnpm monorepo with two apps:
 
-- `apps/web` — Next.js (it has its own `AGENTS.md` for Next-specific notes).
+- `apps/web` — TanStack Start and TanStack Router, built with Vite and run on Node.js.
 - `apps/mobile` — React Native Community CLI, no Expo.
 
 There are no shared packages. Create one only when real duplication between

@@ -36,9 +36,9 @@ publishing, and automatic reconciliation are roadmap capabilities.
 
 | Area | Implemented today | Proposed or under evaluation |
 | --- | --- | --- |
-| Web | Next.js, React, TypeScript | TanStack Start and TanStack Router |
+| Web | TanStack Start, TanStack Router, Vite, React, TypeScript | TanStack Query when needed |
 | Mobile | React Native Community CLI (no Expo), TypeScript, TanStack Query | Same platform; distinct daily training experience |
-| Backend and data | Node.js via Next.js, JSON endpoint for mobile, server-side Intervals.icu reads | tRPC, Zod, PostgreSQL |
+| Backend and data | Node.js via TanStack Start and Nitro, JSON endpoint for mobile, server-side Intervals.icu reads | tRPC, Zod, PostgreSQL |
 | Automation and AI | Not implemented | Bounded Rails automation; TanStack AI as a candidate |
 | Development and quality | pnpm workspace, Vitest, Jest, GitHub Actions CI | Deployment and AI evaluation |
 
@@ -53,7 +53,7 @@ development until access control is implemented.
 
 ## Development
 
-Requires Node.js 22 (>= 22.13), 24 (>= 24.3), or >= 26, and pnpm 10.34.6
+Requires Node.js 22 (>= 22.22), 24 (>= 24.3), or >= 26, and pnpm 10.34.6
 (pinned in `package.json`). If Corepack is installed, run `corepack enable` to
 use the pinned version. If your Node.js installation does not bundle Corepack,
 install Corepack separately before enabling it, or install pnpm 10.34.6 directly.
@@ -67,7 +67,14 @@ Copy `apps/web/.env.example` to `apps/web/.env.local` and set
 `INTERVALS_API_KEY` (Intervals.icu → Settings → Developer Settings), then:
 
 ```sh
-pnpm --filter web dev --hostname 127.0.0.1
+pnpm --filter web dev
+```
+
+To run the production build on the same local address, stop the dev server first:
+
+```sh
+pnpm --filter web build
+pnpm --filter web start
 ```
 
 Mobile app (iOS needs Xcode and Ruby/Bundler):

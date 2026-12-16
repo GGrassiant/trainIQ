@@ -13,12 +13,10 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# TanStack Start and Nitro
+/.tanstack/
+/.nitro/
+/.output/
 
 # misc
 .DS_Store
@@ -30,9 +28,5 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts

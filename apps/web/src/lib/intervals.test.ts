@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getTrainingOverview } from "./intervals";
-
-// Next.js resolves "server-only" at build time; it is not installed as a package.
-vi.mock("server-only", () => ({}));
+import { getTrainingOverview } from "./intervals.server";
 
 type IntervalsResponses = {
   athlete: object;
@@ -82,5 +79,23 @@ describe("getTrainingOverview", () => {
     const overview = await getTrainingOverview();
 
     expect(overview?.recentActivities[0].trainingLoad).toBe(0);
+  });
+
+  it("logs only a fixed diagnostic when an upstream error contains sensitive data", async () => {
+    const error = new Error(
+      'apiKey=test-key; Authorization: Basic QVBJX0tFWTp0ZXN0LWtleQ==; response={"private":"synthetic-body"}',
+    );
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(error));
+
+    await expect(getTrainingOverview()).resolves.toBeNull();
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("Unable to load Intervals.icu data.");
+  });
+
+  it("rejects missing configuration before requesting Intervals.icu", async () => {
+    vi.stubEnv("INTERVALS_API_KEY", undefined);
+    const fetchMock = mockIntervals({ athlete: {} });
+
+    await expect(getTrainingOverview()).rejects.toThrow("INTERVALS_API_KEY is required.");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

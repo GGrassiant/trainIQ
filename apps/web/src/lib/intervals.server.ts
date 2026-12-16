@@ -1,4 +1,4 @@
-import "server-only";
+import "@tanstack/react-start/server-only";
 import { tz } from "@date-fns/tz";
 import { format } from "date-fns";
 
@@ -110,8 +110,8 @@ export async function getTrainingOverview(): Promise<TrainingOverview | null> {
       trainingState: toTrainingState(wellness),
       recentActivities: activities.map(toActivity),
     };
-  } catch (error) {
-    console.error("Unable to load Intervals.icu data:", error);
+  } catch {
+    console.error("Unable to load Intervals.icu data.");
     return null;
   }
 }
