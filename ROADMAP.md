@@ -1,8 +1,12 @@
-# TrainIQ roadmap
+# TrainIQ V1 roadmap
 
-The [current implementation](README.md#current-status-and-stack) is a
-read-only Intervals.icu overview. This roadmap describes the intended product
-and the technical choices still to be evaluated.
+The [current implementation](README.md#current-status-and-stack) is a read-only
+Intervals.icu overview on Web and Mobile. V1 adds goal setting, weekly planning,
+daily adaptation, and synchronization with Intervals.icu. Athletes stay in
+control of what changes.
+
+Checked milestones are implemented and verified. Unchecked milestones are open;
+items marked **Explore** are evaluations rather than implementation commitments.
 
 ## Product direction
 
@@ -12,145 +16,141 @@ reference weeks, and seasonal preferences. **Adaptation** is how the athlete
 adjusts to what is happening now. These are product concepts; they do not
 require separate layers in the code.
 
-### Configure
+## 1. Foundation & Internationalization
 
-Use the web control center to set goals and target events, define weekly
-objectives, and configure flexible routines for different seasons.
+- [x] Migrate Web from Next.js to TanStack Start on Node.js.
+- [x] Make Intervals.icu reads resilient: validate upstream responses with Zod,
+  apply a shared timeout, and preserve restricted activities.
+- [x] Internationalize Web in English, French, and Spanish, with browser
+  language detection and regional formatting.
+- [x] Internationalize Mobile in English, French, and Spanish, with device
+  language detection, regional formatting, and shared catalogues.
+- [x] Handle canceled incoming Web requests separately from application errors.
+- [ ] Add a language switcher and store the preference locally.
+- [ ] **Explore:** Evaluate Vitest compatibility with React Native against the
+  existing Jest setup, including native module mocks.
+- [ ] Add persistent SSR and hydration regression tests, including isolation
+  between requests for different languages.
+- [ ] Complete native locale rendering verification across iOS and Android.
+  iOS Hermes simulator smoke checks passed; Android native rendering is still
+  unverified.
 
-### Plan weekly
+## 2. Design & UI
 
-Prepare a flexible training week from a reference week, taking recent activity
-and recovery into account. The athlete reviews and confirms the schedule
-before TrainIQ publishes workouts to Intervals.icu.
+- [ ] Develop a TrainIQ visual identity inspired by Tour de Zwift 2025.
+- [ ] Refresh the [Web](docs/design/web-concept.png) and
+  [Mobile](docs/design/mobile-concept.png) mockups.
+- [ ] Apply the visual theme on both platforms while keeping each interface
+  focused on its own use cases.
+- [ ] Add Mobile navigation: **Today**, **My Week**, and **My Profile**.
+- [ ] Build the Mobile **Today** screen around the planned session and the
+  athlete's next decision.
+- [ ] Build the Web dashboard and navigation for training setup and planning.
 
-### Adapt daily
+## 3. Native Mobile Development
 
-On mobile, compare the planned session with alternatives based on recovery,
-motivation, weather, available time, recent activities, and remaining weekly
-objectives. An alternative can combine activities, such as an outdoor run and
-calisthenics, and contribute to more than one objective. The athlete chooses
-what to do.
+- [ ] Deliver haptic feedback as the first custom Turbo Native Module.
+- [ ] Use React Native Codegen to generate typed bindings for the native interface.
+- [ ] Implement the iOS side with Swift and Objective-C++.
+- [ ] Implement the Android side with Kotlin.
+- [ ] Test the native module on both platforms and handle unavailable hardware
+  or native errors without interrupting the training flow.
+- [ ] Integrate Apple Health and Health Connect for athlete-authorized data
+  access.
 
-### Sync automatically
+## 4. Core Product Features
 
-When actual training differs from the plan, TrainIQ should reconcile its
-published workouts with completed activities, even when mobile is closed.
-The athlete should not have to remove obsolete TrainIQ workouts manually.
+- [ ] Deliver a meaningful backend feature in Ruby on Rails. Choose the first
+  use case based on a concrete need, such as webhook intake or reconciliation.
+- [ ] Capture the athlete's training philosophy, goals, and target events.
+- [ ] Define seasonal routines and reference weeks.
+- [ ] Build a flexible weekly training plan from the routine, recent activity,
+  and recovery.
+- [ ] Track weekly objectives and progress against completed activities.
+- [ ] Capture daily readiness, motivation, and available time.
+- [ ] Use weather to inform indoor and outdoor training options.
+- [ ] Offer daily adaptations based on readiness, time, weather, recent
+  activity, and remaining objectives. Compare the planned session with
+  alternatives, including combinations of activities where useful.
+- [ ] Publish confirmed planned workouts to Intervals.icu and reconcile them
+  with recorded activity, including when the Mobile app is closed.
 
 Intervals.icu remains the source of truth for recorded activities and the
-published calendar. TrainIQ owns training preferences, routines, and
-adaptation decisions.
+published calendar. TrainIQ owns its training preferences, routines, and
+adaptation decisions. Synchronization must:
 
-- Modify only TrainIQ-owned workouts. Preserve manually created workouts, and
-  never delete a completed activity.
-- Keep planned workouts distinct from completed activities. Distinguish
-  replacements from additional activities, including multiple activities and
-  combined training days.
-- Account for late activity sync. Prevent duplicate workouts and make
-  retries safe.
-- Remove an obsolete TrainIQ workout only once its replacement or
-  cancellation is reliably established. Leave ambiguous cases untouched.
-- Avoid compensatory training overload. Suggest changes to future workouts
-  and apply them only with the athlete's authorization.
+- Modify only TrainIQ-owned workouts with athlete authorization. Preserve
+  manually created workouts and never delete a completed activity.
+- Keep planned workouts separate from completed activities. Distinguish
+  replacements from additions, including days with multiple activities.
+- Handle late activity sync and make retries safe without creating duplicates.
+- Remove obsolete workouts only once replacement or cancellation is certain.
+  Avoid compensating for missed sessions by overloading future ones.
 
-## UX and design
+## 5. Artificial Intelligence
 
-The [mobile concept](docs/design/mobile-concept.png) shows **Today**,
-**My Week**, and **My Profile**. The [web concept](docs/design/web-concept.png)
-shows the training control center for weekly planning, goals, routines,
-preferences, and Intervals.icu. Both illustrate the intended experience, not
-implemented features. Preserve their minimalist direction, information
-hierarchy, and emphasis on actionable training decisions.
+- [ ] Recommend training options using the athlete's goals, recent activity,
+  readiness, and available time.
+- [ ] Require structured AI outputs and validate them against training
+  constraints. Keep authorization, synchronization, and calendar changes in
+  deterministic application logic.
+- [ ] Explain why a session fits today and what trade-offs alternatives make.
+- [ ] Evaluate recommendation quality and adherence to constraints with
+  representative scenarios. Track reliability, latency, cost, and athlete
+  feedback.
+- [ ] Provide a deterministic fallback when AI is unavailable or the output
+  fails validation.
 
-Build for the distinct responsibilities of web and mobile. Introduce shared
-components when real screens call for them; defer a custom design system and
-speculative UI abstractions.
+## 6. Developer Experience
+
+- [ ] Define specialized development agents for recurring project tasks.
+- [ ] Build reusable project skills around workflows that prove useful.
+- [ ] Automate parts of code review while keeping approval with the maintainer.
+- [ ] Define an end-to-end testing strategy for critical athlete flows.
+- [ ] Document architecture and engineering decisions as they are made.
+
+Local agent and skill configurations remain optional. Follow the
+[repository conventions](AGENTS.md) and deliver one useful slice at a time.
+
+## 7. Security & Deployment
+
+- [x] Keep local environment files out of Git and retain non-secret templates.
+- [ ] Add authentication.
+- [ ] Isolate each athlete's data and enforce access control on the server.
+- [ ] Add secure management of athlete integration credentials.
+- [ ] Deploy to production once access controls and credential management are
+  in place. Keep real athlete data in trusted local development until then.
+- [ ] Publish a portfolio demo using sample data.
+
+## 8. Future Enhancements — Post V1
+
+- Native home screen widgets.
+- iOS Live Activities.
+- Bluetooth sensor integration.
+- Apple Watch and Wear OS integration.
+- Push notifications.
+- Offline support.
 
 ## Proposed target architecture
 
-This diagram is a proposal, not the architecture currently in use. It shows
-responsibilities rather than a requirement to deploy separate services.
+Solid arrows show the current data flow. Dashed arrows show possible
+extensions and do not prescribe deployment or service boundaries.
 
 ```mermaid
 flowchart LR
-    Web["Web · React, TanStack Start and Router"] -->|tRPC candidate| App["Primary backend · Node.js and TypeScript"]
-    Mobile["Mobile · React Native Community CLI"] -->|tRPC candidate| App
-    App --> DB["Persistence candidate · PostgreSQL"]
-    App --> Intervals["Intervals.icu"]
-    App -.-> AI["AI-assisted reasoning · TanStack AI candidate"]
-    Jobs["Optional automation · Rails and Active Job"] -.->|Run jobs through application rules| App
+    Web["Web · React and TanStack Router"] --> App["TanStack Start · Node.js and TypeScript"]
+    Mobile["Mobile · React Native Community CLI"] -->|JSON API| App
+    App -->|Server-side reads validated with Zod| Intervals["Intervals.icu"]
+    App -.-> DB["Persistence · PostgreSQL candidate"]
+    App -.-> AI["AI recommendations · TanStack AI candidate"]
+    App -.-> Rails["Rails · first backend use case to be selected"]
 ```
 
-| Area | Proposed direction |
+| Area | Current approach or open decision |
 | --- | --- |
-| Web | Keep React, TanStack Start, and TanStack Router for the planning and configuration back-office. |
-| Mobile | Keep React Native Community CLI. |
-| Server state | TanStack Query, already used on mobile; use on web when client-side server state calls for it. |
-| Primary backend | Node.js and TypeScript own application rules and authorize external actions. |
-| API contracts and validation | tRPC is preferred for end-to-end typed contracts; Zod is a candidate for runtime validation. |
-| Persistence | PostgreSQL is a candidate for TrainIQ-owned data. |
-| Automation | Consider Rails and Active Job, potentially backed by Solid Queue, for a bounded task such as webhook intake or recurring synchronization. Introduce Rails only when a real capability justifies it, and keep business rules in one place rather than duplicating them in Ruby. |
-| AI integration | Evaluate TanStack AI when a recommendation use case justifies model integration. |
-| External integration | Intervals.icu, with credentials kept server-side. |
-| Quality | Behavior-based automated tests, CI/CD, and AI evaluations as model features are introduced. |
-
-Authentication, persistence, deployment, background processing, and the AI
-provider remain open. Access control is required before real athlete data is
-exposed outside trusted local development.
-
-## AI engineering direction
-
-TrainIQ should use AI where it improves a training decision. Keep business
-rules, constraints, weekly progress, calendar ownership, synchronization,
-reconciliation, validation, and authorization deterministic. Explore model
-reasoning for contextual recommendations, meaningful alternatives,
-interpretation of preferences and daily context, and explanations.
-
-Require structured, validated outputs and a deterministic fallback when the
-model is unavailable or its output is unusable. The model cannot authorize
-calendar actions. Evaluate recommendation quality and constraint adherence
-against representative scenarios, monitor reliability, latency, and cost,
-and collect user feedback and recommendation acceptance.
-
-## Incremental development
-
-### Immediate PRs
-
-1. **Align product documentation.** Make current and intended capabilities
-   clear and publish the mobile and web concepts for review.
-2. **Address repository security hygiene.** Align secret-file ignore rules,
-   preserve safe examples, and verify with representative paths.
-3. **Evaluate tRPC.** Compare typed calls from web and mobile with a small
-   validated JSON contract, including compatibility with older mobile clients.
-4. **Select optional development skills.** Assess what helps with the
-   validated stack without making local tools repository requirements.
-5. **Resume product development.** Choose one web or mobile capability and
-   define its observable acceptance criteria before implementation.
-
-### Later milestones
-
-The sequence is indicative and may evolve:
-
-1. Web and mobile navigation; training goals and preferences.
-2. Weekly activity and progress tracking; configurable reference weeks.
-3. Weekly planning; daily context and recommendations.
-4. Confirmed workout publishing; automatic reconciliation.
-5. AI-assisted recommendations and evaluation; deployment.
-
-## Engineering and learning
-
-TrainIQ is both a personal training product and an engineering portfolio. It
-is a place to deepen and demonstrate modern React and React Native, Node.js
-backend development, TanStack technologies, end-to-end typed contracts,
-Rails and asynchronous processing, reliable external integrations, applied AI
-and evaluation, testing, CI/CD, and deployment. Learning goals do not justify
-adding infrastructure before the product needs it.
-
-Follow [the repository conventions](AGENTS.md): use idiomatic,
-business-oriented React and TypeScript, established libraries for generic
-concerns, behavior-based tests, and clear server/client boundaries. Avoid
-premature abstractions, speculative infrastructure, and unrelated
-refactoring. Give each PR one objective the author can review and verify
-comfortably. Prioritize understanding and maintainability over AI-assisted
-speed; the author owns product decisions, architecture, verification, and Git
-history.
+| Server state | Mobile uses TanStack Query. Evaluate it for Web if client-side server state needs it. |
+| API contracts | Keep the locale-neutral JSON API. Evaluate tRPC against that contract if the API grows, accounting for older Mobile clients. |
+| Persistence | PostgreSQL is a candidate for TrainIQ-owned data; no database has been selected. |
+| Backend and automation | Node.js serves the app today. Plan one bounded Rails feature without duplicating business rules. Active Job and Solid Queue are candidates if a background workload calls for them. |
+| AI integration | TanStack AI and model providers are still under evaluation. |
+| Quality | Vitest and Jest run in CI today. End-to-end coverage, AI evaluations, and production deployment checks are open work. |
