@@ -52,6 +52,8 @@ Prefer idiomatic, readable TypeScript over cleverness.
   well-named intermediate variables.
 - Declare functions, components and constants before their consumers; don't
   rely on hoisting (`@typescript-eslint/no-use-before-define` in both apps).
+  As an explicit exception, put module-level `StyleSheet.create` blocks
+  at the bottom of React Native component files.
 - Keep business rules visible rather than hiding them behind abstractions.
 - Page and component files handle orchestration and rendering; reusable
   helpers such as formatters live outside them.

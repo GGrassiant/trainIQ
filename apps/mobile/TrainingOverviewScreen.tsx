@@ -3,32 +3,30 @@ import { en } from '@trainiq/translations';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  ScrollView,
   StyleSheet,
   Text,
   useColorScheme,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { formatActivityDuration, formatLocalActivityDate } from './formatters';
+import {
+  brand,
+  palettes,
+  spacing,
+  surfaceRadius,
+  type Palette,
+  typeSize,
+} from './theme';
 import { Activity, fetchTrainingOverview } from './trainingOverview';
 
 const MISSING = '—';
 
-type TextColor = { color: string };
-
-function StatRow({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: TextColor;
-}) {
+function TrainingMetric({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.row}>
-      <Text style={[styles.label, color]}>{label}</Text>
-      <Text style={color}>{value}</Text>
+    <View style={styles.metric}>
+      <Text style={styles.metricValue}>{value}</Text>
+      <Text style={styles.metricLabel}>{label}</Text>
     </View>
   );
 }
@@ -41,10 +39,10 @@ function isKnownActivityType(
 
 function ActivityRow({
   activity,
-  color,
+  palette,
 }: {
   activity: Activity;
-  color: TextColor;
+  palette: Palette;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -52,12 +50,16 @@ function ActivityRow({
     activity.startDateLocal === null
       ? MISSING
       : formatLocalActivityDate(activity.startDateLocal, locale);
+  const surface = { backgroundColor: palette.surface };
+  const secondaryText = [styles.activityDetail, { color: palette.muted }];
 
   if (activity.detailsRestricted) {
     return (
-      <View style={styles.activity}>
-        <Text style={color}>{date}</Text>
-        <Text style={color}>{t('activity.detailsUnavailable')}</Text>
+      <View style={[styles.activity, surface]}>
+        <Text style={[styles.activityName, { color: palette.text }]}>
+          {date}
+        </Text>
+        <Text style={secondaryText}>{t('activity.detailsUnavailable')}</Text>
       </View>
     );
   }
@@ -76,12 +78,14 @@ function ActivityRow({
   }
 
   return (
-    <View style={styles.activity}>
-      <Text style={[styles.label, color]}>{activity.name ?? MISSING}</Text>
-      <Text style={color}>
+    <View style={[styles.activity, surface]}>
+      <Text style={[styles.activityName, { color: palette.text }]}>
+        {activity.name ?? MISSING}
+      </Text>
+      <Text style={secondaryText}>
         {date} · {typeLabel}
       </Text>
-      <Text style={color}>
+      <Text style={secondaryText}>
         {duration} · {t('activity.loadValue', { value: load })}
       </Text>
     </View>
@@ -90,8 +94,13 @@ function ActivityRow({
 
 export default function TrainingOverviewScreen() {
   const { t, i18n } = useTranslation();
-  const isDarkMode = useColorScheme() === 'dark';
-  const textColor = { color: isDarkMode ? '#fff' : '#000' };
+  const palette = useColorScheme() === 'dark' ? palettes.dark : palettes.light;
+  const { fontScale } = useWindowDimensions();
+  const surface = {
+    backgroundColor: palette.surface,
+    borderColor: palette.border,
+  };
+  const message = [styles.message, { color: palette.muted }];
 
   const { data, isPending, isError } = useQuery({
     queryKey: ['trainingOverview'],
@@ -100,16 +109,22 @@ export default function TrainingOverviewScreen() {
 
   if (isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator accessibilityLabel={t('overview.loading')} />
+      <View style={[styles.state, surface]}>
+        <ActivityIndicator
+          accessible
+          accessibilityLabel={t('overview.loading')}
+          color={palette.accent}
+        />
       </View>
     );
   }
 
   if (isError) {
     return (
-      <View style={styles.centered}>
-        <Text style={textColor}>{t('overview.loadError')}</Text>
+      <View style={[styles.state, surface]}>
+        <Text accessibilityRole="alert" style={message}>
+          {t('overview.loadError')}
+        </Text>
       </View>
     );
   }
@@ -120,74 +135,128 @@ export default function TrainingOverviewScreen() {
     value === null ? MISSING : numberFormat.format(value);
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Text style={[styles.title, textColor]}>TrainIQ</Text>
-
-      <Text style={[styles.heading, textColor]}>
-        {t('overview.trainingState')}
-      </Text>
-      <StatRow
-        label={t('metrics.fitness')}
-        value={formatStat(trainingState.fitness)}
-        color={textColor}
-      />
-      <StatRow
-        label={t('metrics.fatigue')}
-        value={formatStat(trainingState.fatigue)}
-        color={textColor}
-      />
-      <StatRow
-        label={t('metrics.form')}
-        value={formatStat(trainingState.form)}
-        color={textColor}
-      />
-
-      <Text style={[styles.heading, textColor]}>
-        {t('overview.recentActivities')}
-      </Text>
-      {recentActivities.length === 0 ? (
-        <Text style={textColor}>{t('overview.empty')}</Text>
-      ) : (
-        recentActivities.map(activity => (
-          <ActivityRow
-            key={activity.id}
-            activity={activity}
-            color={textColor}
+    <>
+      <View style={styles.trainingState}>
+        <Text accessibilityRole="header" style={styles.trainingHeading}>
+          {t('overview.trainingState')}
+        </Text>
+        <View
+          style={[styles.metrics, fontScale >= 1.5 && styles.stackedMetrics]}
+        >
+          <TrainingMetric
+            label={t('metrics.fitness')}
+            value={formatStat(trainingState.fitness)}
           />
-        ))
-      )}
-    </ScrollView>
+          <TrainingMetric
+            label={t('metrics.fatigue')}
+            value={formatStat(trainingState.fatigue)}
+          />
+          <TrainingMetric
+            label={t('metrics.form')}
+            value={formatStat(trainingState.form)}
+          />
+        </View>
+      </View>
+      <View style={styles.recentActivities}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { color: palette.text }]}
+        >
+          {t('overview.recentActivities')}
+        </Text>
+        {recentActivities.length === 0 ? (
+          <View style={[styles.state, surface]}>
+            <Text style={message}>{t('overview.empty')}</Text>
+          </View>
+        ) : (
+          <View
+            style={[styles.activityList, { backgroundColor: palette.border }]}
+          >
+            {recentActivities.map(activity => (
+              <ActivityRow
+                key={activity.id}
+                activity={activity}
+                palette={palette}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  centered: {
-    flex: 1,
-    alignItems: 'center',
+  state: {
+    minHeight: 96,
     justifyContent: 'center',
+    padding: spacing.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: surfaceRadius,
   },
-  content: {
-    padding: 24,
+  message: {
+    fontSize: typeSize.body,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
+  trainingState: {
+    backgroundColor: brand.electric,
+    borderRadius: surfaceRadius,
+    padding: spacing.lg,
+    gap: spacing.lg,
+  },
+  trainingHeading: {
+    color: brand.lime,
+    fontSize: typeSize.label,
+    fontWeight: '700',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+  },
+  metrics: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  stackedMetrics: {
+    flexDirection: 'column',
+  },
+  metric: {
+    flexGrow: 1,
+    flexBasis: 84,
+    gap: spacing.xs,
+  },
+  metricValue: {
+    color: brand.onElectric,
+    fontSize: typeSize.display,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+  },
+  metricLabel: {
+    color: brand.onElectric,
+    fontSize: typeSize.detail,
+    textAlign: 'center',
+  },
+  recentActivities: {
+    gap: spacing.md,
   },
   heading: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginTop: 24,
-    marginBottom: 8,
+    fontSize: typeSize.heading,
+    fontWeight: '700',
   },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-  },
-  label: {
-    fontWeight: '600',
+  activityList: {
+    borderRadius: surfaceRadius,
+    overflow: 'hidden',
+    gap: StyleSheet.hairlineWidth,
   },
   activity: {
-    paddingVertical: 8,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.xs,
+  },
+  activityName: {
+    fontSize: typeSize.body,
+    fontWeight: '700',
+  },
+  activityDetail: {
+    fontSize: typeSize.detail,
   },
 });

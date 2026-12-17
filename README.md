@@ -28,6 +28,16 @@ and check the Intervals.icu connection.
 
 ![TrainIQ web product concept showing weekly planning, goals, routines, and sync status](docs/design/web-concept.png)
 
+### Visual identity — Electric Endurance
+
+The [Mobile concept](docs/design/mobile-concept.png) is the visual reference:
+electric blue-violet for the main panel and selected controls, lime for
+emphasis, a magenta dot on the wordmark, and quiet neutral surfaces around them.
+The first implementation applies that direction to the existing Mobile training
+overview in light and dark mode. Shared colors, spacing, and type sizes live in
+[`apps/mobile/theme.ts`](apps/mobile/theme.ts); component styles stay with their
+screens.
+
 ## Current status and stack
 
 Both apps show a **read-only Intervals.icu training overview**: Fitness,
