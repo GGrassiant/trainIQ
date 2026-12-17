@@ -4,6 +4,7 @@ export const en = {
     automatic: "Automatic (system)",
     apply: "Apply",
     saveError: "Could not save your language preference. Try again.",
+    retry: "Retry",
   },
   overview: {
     trainingState: "Current training state",
