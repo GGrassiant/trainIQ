@@ -7,7 +7,8 @@ module.exports = {
       rules: {
         '@typescript-eslint/no-use-before-define': [
           'error',
-          { functions: true },
+          // Components read their styles after the module has initialized.
+          { functions: true, variables: false },
         ],
       },
     },

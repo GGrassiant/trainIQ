@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react-native';
+import { getLocales } from 'react-native-localize';
 import App from '../App';
-import { i18n } from '../i18n';
 
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  createAsyncStorage: () => ({ getItem: jest.fn().mockResolvedValue(null) }),
+}));
 jest.mock('react-native-localize', () =>
   require('react-native-localize/mock/jest'),
 );
@@ -22,8 +25,13 @@ test.each([
   ['es-MX', 'Cargando datos de entrenamiento'],
 ])(
   'shows the loading indicator in %s while the training overview is fetched',
-  async (language, label) => {
-    await i18n.changeLanguage(language);
+  async (languageTag, label) => {
+    const [languageCode, countryCode] = languageTag.split('-');
+    jest
+      .mocked(getLocales)
+      .mockReturnValue([
+        { languageTag, languageCode, countryCode, isRTL: false },
+      ]);
     jest.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}));
 
     await render(<App />);

@@ -16,38 +16,6 @@ const MISSING = '—';
 
 type TextColor = { color: string };
 
-const styles = StyleSheet.create({
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: {
-    padding: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  heading: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginTop: 24,
-    marginBottom: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-  },
-  label: {
-    fontWeight: '600',
-  },
-  activity: {
-    paddingVertical: 8,
-  },
-});
-
 function StatRow({
   label,
   value,
@@ -120,7 +88,7 @@ function ActivityRow({
   );
 }
 
-function TrainingOverviewScreen() {
+export default function TrainingOverviewScreen() {
   const { t, i18n } = useTranslation();
   const isDarkMode = useColorScheme() === 'dark';
   const textColor = { color: isDarkMode ? '#fff' : '#000' };
@@ -192,4 +160,34 @@ function TrainingOverviewScreen() {
   );
 }
 
-export default TrainingOverviewScreen;
+const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: {
+    padding: 24,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '600',
+  },
+  heading: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 24,
+    marginBottom: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+  },
+  label: {
+    fontWeight: '600',
+  },
+  activity: {
+    paddingVertical: 8,
+  },
+});
