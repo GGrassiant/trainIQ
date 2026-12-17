@@ -6,6 +6,7 @@ export const es = {
     automatic: "Automático (sistema)",
     apply: "Aplicar",
     saveError: "No se pudo guardar tu preferencia de idioma. Inténtalo de nuevo.",
+    retry: "Reintentar",
   },
   overview: {
     trainingState: "Estado de forma",
