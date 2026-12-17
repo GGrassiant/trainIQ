@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveLocale } from "./locale.server";
+import { readLanguagePreference, resolveLocale } from "./locale.server";
 
 describe("resolveLocale", () => {
   it.each([
@@ -19,5 +19,17 @@ describe("resolveLocale", () => {
     [undefined, "en", "en-US"],
   ])("resolves %s to %s (%s)", (header, language, tag) => {
     expect(resolveLocale(header)).toEqual({ language, tag });
+  });
+
+  it.each([
+    ["en-GB, fr-CA;q=0.6", "fr", "fr", "fr-CA"],
+    ["en;q=0, en-GB;q=0, fr-CA", "en", "en", "en-US"],
+    ["fr-CA, es-MX;q=0.3, es-ES;q=0.7", "es", "es", "es-ES"],
+    ["fr-CA, es;q=0.7, es-MX;q=0.3", "es", "es", "es-MX"],
+    ["fr-CA, es;q=0.7, es-MX;q=0", "es", "es", "es-ES"],
+    ["es-MX, fr-CA;q=0.8", "unsupported", "es", "es-MX"],
+    ["es-MX, fr-CA;q=0.8", undefined, "es", "es-MX"],
+  ])("resolves %s with stored preference %s to %s (%s)", (header, cookie, language, tag) => {
+    expect(resolveLocale(header, readLanguagePreference(cookie))).toEqual({ language, tag });
   });
 });

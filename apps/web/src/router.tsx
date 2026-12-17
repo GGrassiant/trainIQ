@@ -1,22 +1,28 @@
 import { createRouter } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
-import { defaultLocale } from "./lib/i18n/locale";
-import { resolveLocale } from "./lib/i18n/locale.server";
+import { getCookie, getRequestHeader } from "@tanstack/react-start/server";
+import { defaultLocale, type LocaleContext } from "./lib/i18n/locale";
+import { languageCookie, readLanguagePreference, resolveLocale } from "./lib/i18n/locale.server";
 import { routeTree } from "./routeTree.gen";
 
-const getInitialLocale = createIsomorphicFn()
-  .server(() => resolveLocale(getRequestHeader("accept-language")))
-  .client(() => defaultLocale);
+const getLocaleContext = createIsomorphicFn()
+  .server((): LocaleContext => {
+    const languagePreference = readLanguagePreference(getCookie(languageCookie));
+    return {
+      languagePreference,
+      locale: resolveLocale(getRequestHeader("accept-language"), languagePreference),
+    };
+  })
+  .client((): LocaleContext => ({ languagePreference: "auto", locale: defaultLocale }));
 
 export function getRouter() {
-  const locale = getInitialLocale();
+  const context = getLocaleContext();
   const router = createRouter({
     routeTree,
-    context: { locale },
-    dehydrate: () => locale,
-    hydrate: (locale) => {
-      router.update({ context: { locale } });
+    context,
+    dehydrate: () => context,
+    hydrate: (serverContext) => {
+      router.update({ context: serverContext });
     },
   });
   return router;

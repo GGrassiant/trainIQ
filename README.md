@@ -48,8 +48,9 @@ restricted activities; their dates remain available and their detail fields
 are `null`. See the [architecture notes](ROADMAP.md#proposed-target-architecture)
 for the current data flow and the options under evaluation.
 
-Web reads browser language preferences; Mobile reads device preferences. Both
-apps use the catalogues in `packages/translations` and fall back to English.
+Web uses browser language preferences by default and can save a language
+override in a cookie. Mobile reads device preferences. Both apps use the
+catalogues in `packages/translations` and fall back to English.
 
 **Trusted local development only.** The web page and mobile API have no
 TrainIQ access controls today. Keep real athlete data within trusted local
