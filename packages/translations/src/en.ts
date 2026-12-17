@@ -1,4 +1,10 @@
 export const en = {
+  language: {
+    label: "Language",
+    automatic: "Automatic (system)",
+    apply: "Apply",
+    saveError: "Could not save your language preference. Try again.",
+  },
   overview: {
     trainingState: "Current training state",
     recentActivities: "Recent activities",

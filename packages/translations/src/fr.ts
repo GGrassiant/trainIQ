@@ -1,6 +1,12 @@
 import type { en } from "./en";
 
 export const fr = {
+  language: {
+    label: "Langue",
+    automatic: "Automatique (système)",
+    apply: "Appliquer",
+    saveError: "Impossible d’enregistrer votre préférence de langue. Réessayez.",
+  },
   overview: {
     trainingState: "État de forme",
     recentActivities: "Activités récentes",

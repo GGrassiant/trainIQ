@@ -2,10 +2,11 @@ import { createRootRouteWithContext, HeadContent, Scripts, useRouteContext } fro
 import { useState, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { createI18n } from "../lib/i18n/i18n";
-import type { AppLocale } from "../lib/i18n/locale";
+import { LanguageSelector } from "../lib/i18n/language-selector";
+import type { LocaleContext } from "../lib/i18n/locale";
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const { locale } = useRouteContext({ from: "__root__" });
+  const { locale, languagePreference } = useRouteContext({ from: "__root__" });
   const [i18n] = useState(() => createI18n(locale.language));
 
   return (
@@ -14,15 +15,21 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+        <I18nextProvider i18n={i18n}>
+          <LanguageSelector preference={languagePreference} />
+          {children}
+        </I18nextProvider>
         <Scripts />
       </body>
     </html>
   );
 }
 
-export const Route = createRootRouteWithContext<{ locale: AppLocale }>()({
-  headers: () => ({ Vary: "Accept-Language" }),
+export const Route = createRootRouteWithContext<LocaleContext>()({
+  headers: () => ({
+    "Cache-Control": "private, no-store",
+    Vary: "Accept-Language, Cookie",
+  }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
