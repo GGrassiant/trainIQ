@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LanguagePreference } from './i18n';
-import { spacing, type Palette, typeSize } from './theme';
+import { spacing, surfaceRadius, type Palette, typeSize } from './theme';
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -29,8 +29,8 @@ export function LanguageSelector({
   ];
 
   return (
-    <View style={styles.selector}>
-      <Text style={[styles.caption, { color: palette.muted }]}>
+    <View style={[styles.selector, { backgroundColor: palette.surface }]}>
+      <Text style={[styles.caption, { color: palette.text }]}>
         {t('language.label')}
       </Text>
       <View
@@ -52,12 +52,26 @@ export function LanguageSelector({
               style={({ pressed }) => [
                 styles.option,
                 {
-                  backgroundColor:
-                    checked || pressed ? palette.selected : palette.surface,
-                  borderColor: checked ? palette.accent : palette.border,
+                  backgroundColor: pressed ? palette.selected : undefined,
                 },
               ]}
             >
+              <View
+                style={[
+                  styles.radio,
+                  { borderColor: checked ? palette.accent : palette.muted },
+                ]}
+                aria-hidden
+              >
+                {checked && (
+                  <View
+                    style={[
+                      styles.radioDot,
+                      { backgroundColor: palette.accent },
+                    ]}
+                  />
+                )}
+              </View>
               <Text
                 style={[
                   styles.optionLabel,
@@ -98,30 +112,42 @@ export function LanguageSelector({
 
 const styles = StyleSheet.create({
   selector: {
+    borderRadius: surfaceRadius,
+    padding: spacing.lg,
     gap: spacing.sm,
   },
   caption: {
-    fontSize: typeSize.label,
+    fontSize: typeSize.body,
     fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
   options: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   option: {
-    justifyContent: 'center',
-    minHeight: 44,
-    maxWidth: '100%',
-    paddingHorizontal: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 48,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
-    borderWidth: 1,
     borderRadius: 12,
+  },
+  radio: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   optionLabel: {
     fontSize: typeSize.detail,
+    flexShrink: 1,
   },
   checked: {
     fontWeight: '700',

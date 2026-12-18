@@ -50,6 +50,8 @@ Prefer idiomatic, readable TypeScript over cleverness.
   better or needs early exit.
 - Avoid nested ternaries and clever one-liners. Prefer early returns and
   well-named intermediate variables.
+- Group TypeScript declarations in this order: imports, types and interfaces,
+  module-level constants, helpers, then the main implementation.
 - Declare functions, components and constants before their consumers; don't
   rely on hoisting (`@typescript-eslint/no-use-before-define` in both apps).
   As an explicit exception, put module-level `StyleSheet.create` blocks
