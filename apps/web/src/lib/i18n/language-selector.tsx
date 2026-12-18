@@ -34,7 +34,7 @@ export function LanguageSelector({ preference }: { preference: LanguagePreferenc
   }
 
   return (
-    <form onSubmit={applyPreference} style={{ fontFamily: "sans-serif", padding: "1rem 2rem 0" }}>
+    <form className="language-selector" onSubmit={applyPreference}>
       <label>
         {t("language.label")}{" "}
         <select

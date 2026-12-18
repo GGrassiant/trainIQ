@@ -1,4 +1,6 @@
 import { createFileRoute, useLoaderData } from '@tanstack/react-router';
+import Activity from 'lucide-react/icons/activity';
+import LockKeyhole from 'lucide-react/icons/lock-keyhole';
 import { useTranslation } from 'react-i18next';
 import { formatTrainingOverview } from '../lib/formatters/training-overview';
 import { isKnownActivityType } from '../lib/i18n/i18n';
@@ -11,47 +13,59 @@ function ActivityType({ type }: { type: string | null }) {
   return isKnownActivityType(type) ? t(`activityTypes.${type}`) : type;
 }
 
+function TrainingOverviewError() {
+  const { t } = useTranslation();
+
+  return (
+    <main className="page-width overview">
+      <p className="overview-message">{t('overview.loadError')}</p>
+    </main>
+  );
+}
+
 function Home() {
   const { t } = useTranslation();
   const overview = useLoaderData({ from: '/' });
+
+  if (overview === null) return <TrainingOverviewError />;
+
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>TrainIQ</h1>
-
-      {overview === null ? (
-        <p>{t('overview.loadError')}</p>
-      ) : (
-        <>
+    <main className="page-width overview">
+      <section className="training-state">
+        <div className="training-state-heading">
           <h2>{t('overview.trainingState')}</h2>
-          <table style={{ textAlign: 'left', borderSpacing: '1.5rem 0.25rem' }}>
-            <tbody>
-              <tr>
-                <th scope="row">{t('metrics.fitness')}</th>
-                <td>{overview.trainingState.fitness}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('metrics.fatigue')}</th>
-                <td>{overview.trainingState.fatigue}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('metrics.form')}</th>
-                <td>{overview.trainingState.form}</td>
-              </tr>
-            </tbody>
-          </table>
+          <Activity size={24} aria-hidden="true" />
+        </div>
+        <dl className="training-metrics">
+          <div>
+            <dt>{t('metrics.fitness')}</dt>
+            <dd>{overview.trainingState.fitness}</dd>
+          </div>
+          <div>
+            <dt>{t('metrics.fatigue')}</dt>
+            <dd>{overview.trainingState.fatigue}</dd>
+          </div>
+          <div>
+            <dt>{t('metrics.form')}</dt>
+            <dd>{overview.trainingState.form}</dd>
+          </div>
+        </dl>
+      </section>
 
-          <h2>{t('overview.recentActivities')}</h2>
-          {overview.recentActivities.length === 0 ? (
-            <p>{t('overview.empty')}</p>
-          ) : (
-            <table style={{ textAlign: 'left', borderSpacing: '1.5rem 0.25rem' }}>
+      <section className="recent-activities">
+        <h2 id="recent-activities-heading">{t('overview.recentActivities')}</h2>
+        {overview.recentActivities.length === 0 ? (
+          <p className="empty-activities">{t('overview.empty')}</p>
+        ) : (
+          <div className="activity-scroll" role="region" aria-labelledby="recent-activities-heading" tabIndex={0}>
+            <table className="activity-table" aria-labelledby="recent-activities-heading">
               <thead>
                 <tr>
-                  <th>{t('activity.date')}</th>
-                  <th>{t('activity.name')}</th>
-                  <th>{t('activity.type')}</th>
-                  <th>{t('activity.movingTime')}</th>
-                  <th>{t('activity.load')}</th>
+                  <th scope="col">{t('activity.date')}</th>
+                  <th scope="col">{t('activity.name')}</th>
+                  <th scope="col">{t('activity.type')}</th>
+                  <th scope="col" className="activity-number">{t('activity.movingTime')}</th>
+                  <th scope="col" className="activity-number">{t('activity.load')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -59,33 +73,27 @@ function Home() {
                   <tr key={activity.id}>
                     <td>{activity.date}</td>
                     {activity.detailsRestricted ? (
-                      <td colSpan={4}>{t('activity.detailsUnavailable')}</td>
+                      <td colSpan={4} className="restricted-activity">
+                        <span>
+                          <LockKeyhole size={16} aria-hidden="true" />
+                          {t('activity.detailsUnavailable')}
+                        </span>
+                      </td>
                     ) : (
                       <>
                         <td>{activity.name}</td>
                         <td><ActivityType type={activity.type} /></td>
-                        <td>{activity.duration}</td>
-                        <td>{activity.load}</td>
+                        <td className="activity-number">{activity.duration}</td>
+                        <td className="activity-number">{activity.load}</td>
                       </>
                     )}
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </>
-      )}
-    </main>
-  );
-}
-
-function TrainingOverviewError() {
-  const { t } = useTranslation();
-
-  return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>TrainIQ</h1>
-      <p>{t('overview.loadError')}</p>
+          </div>
+        )}
+      </section>
     </main>
   );
 }
