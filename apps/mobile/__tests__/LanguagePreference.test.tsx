@@ -1,5 +1,6 @@
 import { createAsyncStorage } from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import { getLocales } from 'react-native-localize';
 import App from '../App';
 import type { TrainingOverview } from '../trainingOverview';
@@ -22,6 +23,7 @@ jest.mock(
 );
 
 const storage = jest.mocked(createAsyncStorage('trainiq'));
+const tabRole = Platform.OS === 'ios' ? 'button' : 'tab';
 const overview: TrainingOverview = {
   trainingState: { fitness: 1234, fatigue: 40, form: 10 },
   recentActivities: [
@@ -36,7 +38,8 @@ const overview: TrainingOverview = {
   ],
 };
 
-jest.useFakeTimers();
+// Keep navigation updates flushable while faking the Query cache cleanup timer.
+jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 
 beforeEach(() => {
   jest.mocked(getLocales).mockReturnValue([
@@ -65,37 +68,56 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('updates the overview in place and saves only explicit languages', async () => {
+test('switches tabs and translates them without leaving Profile or refetching Today', async () => {
   await render(<App />);
 
   expect(await screen.findByText('Current training state')).toBeOnTheScreen();
   expect(
+    screen.getByRole(tabRole, { name: 'Today', selected: true }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByRole('radio')).not.toBeOnTheScreen();
+  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByLabelText('My Week'));
+  expect(screen.getByText('Weekly planning coming soon.')).toBeOnTheScreen();
+  expect(screen.queryByText('Morning ride')).not.toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByLabelText('My Profile'));
+  expect(
     screen.getByRole('radio', { name: 'Automatic (system)', checked: true }),
   ).toBeOnTheScreen();
-  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole('radio', { name: 'Français' }));
   expect(
+    screen.getByRole(tabRole, { name: 'Mon profil', selected: true }),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Ma semaine')).toBeOnTheScreen();
+  expect(
     screen.getByRole('radio', { name: 'Français', checked: true }),
   ).toBeOnTheScreen();
-  expect(screen.getByText('État de forme')).toBeOnTheScreen();
-  expect(screen.getByText('64 min · Charge\u00a0: 12,5')).toBeOnTheScreen();
   expect(storage.setItem).toHaveBeenLastCalledWith('languagePreference', 'fr');
 
+  await fireEvent.press(screen.getByLabelText('Aujourd’hui'));
+  expect(screen.getByText('État de forme')).toBeOnTheScreen();
+  expect(screen.getByText('64 min · Charge\u00a0: 12,5')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByLabelText('Mon profil'));
   await fireEvent.press(screen.getByRole('radio', { name: 'Español' }));
   expect(
     screen.getByRole('radio', { name: 'Español', checked: true }),
   ).toBeOnTheScreen();
+  expect(storage.setItem).toHaveBeenLastCalledWith('languagePreference', 'es');
+
+  await fireEvent.press(screen.getByLabelText('Hoy'));
   expect(screen.getByText('Estado de forma')).toBeOnTheScreen();
   expect(screen.getByText('11 oct · Ciclismo')).toBeOnTheScreen();
   expect(screen.getByText('64 min · Carga: 12,5')).toBeOnTheScreen();
-  expect(storage.setItem).toHaveBeenLastCalledWith('languagePreference', 'es');
 
+  await fireEvent.press(screen.getByLabelText('Mi perfil'));
   await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
   expect(
     screen.getByRole('radio', { name: 'English', checked: true }),
   ).toBeOnTheScreen();
-  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
   expect(storage.setItem).toHaveBeenLastCalledWith('languagePreference', 'en');
 
   await fireEvent.press(
@@ -104,7 +126,9 @@ test('updates the overview in place and saves only explicit languages', async ()
   expect(
     screen.getByRole('radio', { name: 'Automatic (system)', checked: true }),
   ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByLabelText('Today'));
   expect(screen.getByText('Morning ride')).toBeOnTheScreen();
+  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
   expect(storage.removeItem).toHaveBeenCalledWith('languagePreference');
   expect(storage.setItem).toHaveBeenCalledTimes(3);
   expect(globalThis.fetch).toHaveBeenCalledTimes(1);
@@ -130,11 +154,17 @@ test('waits for storage before rendering and restores the saved language', async
     screen.queryByRole('radio', { name: 'English' }),
   ).not.toBeOnTheScreen();
   expect(screen.queryByText('Current training state')).not.toBeOnTheScreen();
+  expect(screen.queryByLabelText('Today')).not.toBeOnTheScreen();
+  expect(screen.queryByLabelText('Hoy')).not.toBeOnTheScreen();
   expect(globalThis.fetch).not.toHaveBeenCalled();
 
   await act(async () => stored.resolve('fr'));
 
   expect(await screen.findByText('État de forme')).toBeOnTheScreen();
+  expect(
+    screen.getByRole(tabRole, { name: 'Aujourd’hui', selected: true }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByLabelText('Mon profil'));
   expect(
     screen.getByRole('radio', { name: 'Français', checked: true }),
   ).toBeOnTheScreen();
@@ -154,10 +184,11 @@ test.each([
   await render(<App />);
 
   expect(await screen.findByText('Current training state')).toBeOnTheScreen();
+  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByLabelText('My Profile'));
   expect(
     screen.getByRole('radio', { name: 'Automatic (system)', checked: true }),
   ).toBeOnTheScreen();
-  expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
   expect(storage.setItem).not.toHaveBeenCalled();
   expect(storage.removeItem).not.toHaveBeenCalled();
 });
@@ -168,9 +199,12 @@ test('keeps the new language on a write failure and allows retry without overlap
   await render(<App />);
   await screen.findByText('Current training state');
 
+  await fireEvent.press(screen.getByLabelText('My Profile'));
   await fireEvent.press(screen.getByRole('radio', { name: 'Français' }));
 
-  expect(screen.getByText('État de forme')).toBeOnTheScreen();
+  expect(
+    screen.getByRole(tabRole, { name: 'Mon profil', selected: true }),
+  ).toBeOnTheScreen();
   expect(
     screen.getByRole('radio', {
       name: 'Français',
@@ -199,5 +233,6 @@ test('keeps the new language on a write failure and allows retry without overlap
   expect(storage.setItem).toHaveBeenCalledTimes(2);
   expect(storage.setItem).toHaveBeenLastCalledWith('languagePreference', 'fr');
   expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
+  await fireEvent.press(screen.getByLabelText('Aujourd’hui'));
   expect(screen.getByText('État de forme')).toBeOnTheScreen();
 });

@@ -1,4 +1,10 @@
 export const en = {
+  navigation: {
+    today: "Today",
+    myWeek: "My Week",
+    myProfile: "My Profile",
+    weekPlaceholder: "Weekly planning coming soon.",
+  },
   language: {
     label: "Language",
     automatic: "Automatic (system)",

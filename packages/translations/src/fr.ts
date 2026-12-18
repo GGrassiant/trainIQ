@@ -1,6 +1,12 @@
 import type { en } from "./en";
 
 export const fr = {
+  navigation: {
+    today: "Aujourd’hui",
+    myWeek: "Ma semaine",
+    myProfile: "Mon profil",
+    weekPlaceholder: "La planification hebdomadaire arrive bientôt.",
+  },
   language: {
     label: "Langue",
     automatic: "Automatique (système)",

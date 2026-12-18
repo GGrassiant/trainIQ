@@ -4,15 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import {
   ActivityIndicator,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { LanguageSelector } from './LanguageSelector';
-import TrainingOverviewScreen from './TrainingOverviewScreen';
+import { AppTabs } from './AppTabs';
 import {
   getDeviceLanguageTag,
   i18n,
@@ -80,12 +78,13 @@ export default function App() {
       <I18nextProvider i18n={i18n}>
         <SafeAreaProvider>
           <SafeAreaView
+            edges={['top']}
             style={[styles.container, { backgroundColor: palette.background }]}
           >
             <StatusBar
               barStyle={isDarkMode ? 'light-content' : 'dark-content'}
             />
-            <ScrollView contentContainerStyle={styles.content}>
+            <SafeAreaView edges={['left', 'right']}>
               <Text
                 accessibilityLabel="TrainIQ"
                 accessibilityRole="header"
@@ -93,28 +92,25 @@ export default function App() {
               >
                 trainiq<Text style={styles.wordmarkDot}>.</Text>
               </Text>
-              {preference === undefined ? (
-                <ActivityIndicator
-                  accessible
-                  accessibilityLabel={i18n.t('overview.loading', {
-                    lng: getDeviceLanguageTag(),
-                  })}
-                  color={palette.accent}
-                  style={styles.initializing}
-                />
-              ) : (
-                <>
-                  <LanguageSelector
-                    preference={preference}
-                    onSelect={selectLanguage}
-                    isSaving={saveStatus === 'saving'}
-                    saveFailed={saveStatus === 'failed'}
-                    palette={palette}
-                  />
-                  <TrainingOverviewScreen />
-                </>
-              )}
-            </ScrollView>
+            </SafeAreaView>
+            {preference === undefined ? (
+              <ActivityIndicator
+                accessible
+                accessibilityLabel={i18n.t('overview.loading', {
+                  lng: getDeviceLanguageTag(),
+                })}
+                color={palette.accent}
+                style={styles.initializing}
+              />
+            ) : (
+              <AppTabs
+                isDarkMode={isDarkMode}
+                preference={preference}
+                onSelect={selectLanguage}
+                isSaving={saveStatus === 'saving'}
+                saveFailed={saveStatus === 'failed'}
+              />
+            )}
           </SafeAreaView>
         </SafeAreaProvider>
       </I18nextProvider>
@@ -126,21 +122,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  wordmark: {
     alignSelf: 'center',
     width: '100%',
     maxWidth: 560,
-    flexGrow: 1,
     paddingHorizontal: spacing.page,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.section,
-    gap: spacing.section,
-  },
-  wordmark: {
     fontSize: typeSize.display,
     fontWeight: '900',
     letterSpacing: -1.6,
-    alignSelf: 'flex-start',
   },
   wordmarkDot: {
     color: brand.magenta,
