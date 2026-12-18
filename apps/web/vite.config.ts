@@ -13,7 +13,7 @@ export default defineConfig({
   environments: {
     ssr: {
       optimizeDeps: { noDiscovery: false },
-      resolve: { noExternal: ["@tanstack/react-router", "react-i18next", "react", "react-dom"] },
+      resolve: { noExternal: ["@tanstack/react-router", "react-i18next", "lucide-react", "react", "react-dom"] },
     },
   },
   plugins: [

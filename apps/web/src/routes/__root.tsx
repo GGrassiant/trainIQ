@@ -4,6 +4,7 @@ import { I18nextProvider } from "react-i18next";
 import { createI18n } from "../lib/i18n/i18n";
 import { LanguageSelector } from "../lib/i18n/language-selector";
 import type { LocaleContext } from "../lib/i18n/locale";
+import stylesheet from "../styles.css?url";
 
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale, languagePreference } = useRouteContext({ from: "__root__" });
@@ -16,7 +17,12 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         <I18nextProvider i18n={i18n}>
-          <LanguageSelector preference={languagePreference} />
+          <header className="page-width site-header">
+            <h1 className="wordmark" aria-label="TrainIQ">
+              <span aria-hidden="true">trainiq<span className="wordmark-dot">.</span></span>
+            </h1>
+            <LanguageSelector preference={languagePreference} />
+          </header>
           {children}
         </I18nextProvider>
         <Scripts />
@@ -36,7 +42,10 @@ export const Route = createRootRouteWithContext<LocaleContext>()({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "TrainIQ" },
     ],
-    links: [{ rel: "icon", href: "/favicon.ico" }],
+    links: [
+      { rel: "icon", href: "/favicon.ico" },
+      { rel: "stylesheet", href: stylesheet },
+    ],
   }),
   shellComponent: RootDocument,
 });
