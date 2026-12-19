@@ -37,10 +37,8 @@ const css = `/* Generated from @trainiq/design-tokens. Run pnpm --filter web tok
 ${declarations(light, "  ")}
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-${declarations(palettes.dark, "    ")}
-  }
+:root[data-mantine-color-scheme="dark"] {
+${declarations(palettes.dark, "  ")}
 }
 `;
 

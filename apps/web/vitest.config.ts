@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     server: {
-      deps: { inline: ["@tanstack/react-router", "@tanstack/react-store", "react-i18next", "lucide-react"] },
+      deps: { inline: ["@mantine/core", "@mantine/hooks", "@tanstack/react-router", "@tanstack/react-store", "react-i18next", "lucide-react"] },
     },
   },
 });
