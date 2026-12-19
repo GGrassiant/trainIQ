@@ -1,12 +1,13 @@
 # Engineering guidelines
 
-TrainIQ is a pnpm monorepo with two apps:
+TrainIQ is a monorepo with three apps:
 
 - `apps/web` — TanStack Start and TanStack Router, built with Vite and run on Node.js.
 - `apps/mobile` — React Native Community CLI, no Expo.
+- `apps/training-engine` — standalone Ruby on Rails API backed by PostgreSQL.
 
-There are no shared packages. Create one only when real duplication between
-Web and Mobile exists.
+Web and Mobile share translations. Create another shared package only when
+real duplication between Web and Mobile exists.
 
 ## Core rule
 
@@ -16,9 +17,29 @@ The product is rebuilt one vertical slice at a time. Don't design for
 hypothetical future requirements: no anticipated layers, packages, API
 contracts, providers or feature folders. An abstraction has to earn its place.
 
+## Architectural Philosophy
+
+TrainIQ favors autonomous, cohesive, and loosely coupled components with
+explicit contracts.
+
+- Components own their responsibilities and data.
+- Components communicate through technology-agnostic contracts and keep
+  implementation details internal.
+- Components should be independently testable.
+- Services should be replaceable without unnecessary changes to their consumers.
+- Choose technologies to suit the problem, not for architectural uniformity.
+- Introduce service boundaries only when they reflect meaningful differences in
+  responsibility.
+
+Replaceability comes from clear boundaries and explicit contracts. It doesn't
+require abstraction layers for hypothetical implementations. Prefer clear
+boundaries over speculative flexibility.
+
 ## Repository constraints
 
-- Use pnpm (version pinned in the root `package.json`).
+- Use pnpm for JavaScript (version pinned in the root `package.json`).
+- Use app-local Ruby and Bundler for the Training Engine. Keep its bundle
+  separate from Mobile's CocoaPods bundle.
 - `.npmrc` sets `node-linker=hoisted`: React Native autolinking and the iOS
   Podfile resolve dependencies from the root `node_modules`. Metro watches the
   workspace root for the same reason.
@@ -40,6 +61,9 @@ primarily need to understand TrainIQ, not an internal framework built around it.
   or domain-specific behavior, never just to add a layer.
 - Keep API and domain data locale-neutral. Localize only in the presentation
   layer, using an explicit locale.
+- The Training Engine owns training domain data, invariants, lifecycle, and
+  persistence. The Node.js application will access it through REST JSON.
+  Recommendation and optimization logic belongs in the application layer.
 
 ## Code style
 

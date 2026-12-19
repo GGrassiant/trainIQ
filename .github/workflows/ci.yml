@@ -49,3 +49,47 @@ jobs:
 
       - name: Check generated Web routes
         run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
+
+  training-engine:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: apps/training-engine
+    env:
+      PGHOST: /var/run/postgresql
+      RAILS_ENV: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1.349.0
+        with:
+          working-directory: apps/training-engine
+          bundler-cache: true
+
+      - name: Prepare PostgreSQL test database
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser --createdb "$(id -un)"
+          bin/rails db:prepare
+
+      - name: Test
+        run: bin/rails test
+
+      - name: Lint
+        run: bin/rubocop
+
+      - name: Type check
+        run: bundle exec srb tc
+
+      - name: Verify generated RBIs
+        run: |
+          bin/tapioca gems --verify
+          bin/tapioca dsl --environment=test --verify
+
+      - name: Scan for Rails security issues
+        run: bin/brakeman --no-pager
+
+      - name: Audit Ruby dependencies
+        run: bin/bundler-audit check --update

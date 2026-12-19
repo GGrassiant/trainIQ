@@ -1,0 +1,15 @@
+/.bundle/
+/vendor/bundle/
+
+/config/master.key
+/config/credentials.yml.enc
+/config/credentials/*.key
+/config/credentials/*.yml.enc
+
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids/
+/tmp/pids/*
+!/tmp/pids/.keep
