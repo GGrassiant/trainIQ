@@ -17,6 +17,22 @@ The product is rebuilt one vertical slice at a time. Don't design for
 hypothetical future requirements: no anticipated layers, packages, API
 contracts, providers or feature folders. An abstraction has to earn its place.
 
+## Product Philosophy
+
+TrainIQ is a lightweight, athlete-driven, multi-sport training planner.
+Its core purpose is to help athletes plan, track, and adapt their training
+while staying consistent.
+
+- Keep the calendar at the center of the product.
+- Prioritize simplicity over feature completeness.
+- Integrate with specialized services rather than duplicating their capabilities.
+- Do not build nutrition tracking, meal planning, sleep tracking, or advanced
+  activity analytics.
+- AI should reduce planning friction, not introduce additional complexity.
+- The product must remain useful without AI.
+
+Integrate, don't replicate.
+
 ## Architectural Philosophy
 
 TrainIQ favors autonomous, cohesive, and loosely coupled components with
