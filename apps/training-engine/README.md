@@ -2,8 +2,9 @@
 
 This standalone Rails API owns training domain data, business invariants,
 lifecycle management, and persistence. The foundation exposes Rails' built-in
-`GET /up`. When domain features arrive, Node/TanStack Start will call the engine
-over REST JSON. Rails alone owns and accesses its PostgreSQL database.
+`GET /up` and a local Training Philosophy API. Node/TanStack Start will call the
+engine over REST JSON in a later change. Rails alone accesses its PostgreSQL
+database.
 
 V1 weekly planning is manual and athlete-driven. Future recommendations and
 optimization belong in the Node.js application layer, with TanStack AI where
@@ -105,6 +106,43 @@ database cluster, run:
 ```sh
 pg_ctl -D "$HOME/.local/share/trainiq-pg18/data" stop
 ```
+
+## Training Philosophy API
+
+These routes exist only in the Rails `development` and `test` environments.
+Use the loopback server and synthetic athlete UUIDs. The caller supplies a
+TrainIQ athlete UUID in the path; the engine stores one philosophy per UUID.
+It does not verify that an athlete exists or that the caller owns the UUID.
+Anyone who can reach these routes can read or change targets for a supplied
+UUID. Keep the routes private until authentication and ownership checks exist.
+
+```sh
+url=http://127.0.0.1:3001/athletes/11111111-1111-4111-8111-111111111111/training_philosophy
+curl -i -X PUT "$url" -H 'Content-Type: application/json' \
+  --data '{"active_days_per_week":5,"cardio_sessions_per_week":3,"strength_sessions_per_week":2}'
+curl -i "$url"
+```
+
+`PUT` requires all three fields as JSON integers. Active days can be 0–7;
+session targets can be 0–2,147,483,647 (the PostgreSQL integer limit). Session
+counts are independent of day counts. `PUT` creates (`201`) or replaces
+(`200`) the entire set. `GET` returns `200` for saved targets or `404` if no
+targets have been set. Both successful requests return the same JSON shape:
+
+```json
+{
+  "active_days_per_week": 5,
+  "rest_days_per_week": 2,
+  "cardio_sessions_per_week": 3,
+  "strength_sessions_per_week": 2
+}
+```
+
+Rest days are read-only and calculated as seven minus active days. Errors
+use an `errors` array with a `code` and, where applicable, a `field`. Invalid
+UUIDs (`invalid_athlete_id`) and invalid bodies (`invalid_payload`) return
+`400`; out-of-range counts (`out_of_range`) return `422`. An unset philosophy
+returns `404` with `not_found`.
 
 ## Checks
 
