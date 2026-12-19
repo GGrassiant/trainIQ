@@ -48,6 +48,7 @@ Fatigue, Form, and recent activities.
 | Web | React and TypeScript, TanStack Start and TanStack Router, Vite, and Node.js via Nitro |
 | Mobile | React and TypeScript, React Native Community CLI (no Expo), and TanStack Query |
 | Backend and data | Server-side Intervals.icu reads validated with Zod, a JSON endpoint for Mobile, and handling for canceled incoming HTTP requests |
+| Training Engine | Independent Rails API foundation with PostgreSQL, a liveness endpoint, and its own CI job |
 | Internationalization | Shared English, French, and Spanish catalogues; automatic language detection and regional formatting on Web and Mobile |
 | Development and quality | pnpm workspace, automated tests with Vitest and Jest, and GitHub Actions CI |
 
@@ -56,7 +57,13 @@ the web app's JSON endpoint, so the Intervals.icu key stays on the server.
 `GET /api/training-overview` includes `detailsRestricted: true` only for
 restricted activities; their dates remain available and their detail fields
 are `null`. See the [architecture notes](ROADMAP.md#proposed-target-architecture)
-for the current data flow and the options under evaluation.
+for the current data flow and the Training Engine boundary.
+
+The Training Engine owns TrainIQ's training domain data, business invariants,
+lifecycle management, and persistence. Node/TanStack Start will call it over a
+REST JSON API when the first domain feature needs integration. Only Rails
+accesses the Training Engine database. Intervals.icu stays an external data
+source handled by the Node application.
 
 Web uses browser language preferences by default and can save a language
 override in a cookie. Mobile reads device preferences. Both apps use the
@@ -68,18 +75,17 @@ development until access control is implemented.
 
 ## V1 roadmap
 
-TrainIQ V1 will help athletes set goals and seasonal routines, plan a flexible
-training week, and adapt individual sessions as time, readiness, and weather
-change. Athletes will review changes before TrainIQ publishes workouts to
-Intervals.icu.
+The V1 objective is **manual, athlete-driven weekly planning**. Athletes will
+decide what to schedule and when, and adjust the week as their needs change.
 
 - **Native Mobile:** Start with haptics in a custom Turbo Native Module. Use
   React Native Codegen for typed interfaces, Swift and Objective-C++ on iOS,
   and Kotlin on Android. Add Apple Health and Health Connect integration as
   a separate step.
-- **Backend and recommendations:** Use Ruby on Rails for a concrete backend
-  feature. Build AI-assisted recommendations with structured outputs,
-  validation, and evaluation.
+- **Training Engine:** Build the domain rules and persistence needed for
+  manual planning. Future recommendations belong in Node.js/TypeScript, with
+  TanStack AI where useful. AI proposes, Rails validates and persists, and
+  the athlete decides.
 - **Developer workflow:** Develop specialized agents and reusable skills for
   scoped work, code review, and verification.
 
@@ -126,6 +132,25 @@ Mobile currently calls `http://localhost:3000`. Android emulators and physical
 devices may require a different host mapping or port forwarding to reach the
 local web server.
 
+### Training Engine
+
+The engine runs independently on `http://127.0.0.1:3001` with app-local Ruby
+4.0.10, Bundler, and PostgreSQL 18. See the
+[Training Engine README](apps/training-engine/README.md) for database setup,
+boot, tests, lint, typing, and security checks.
+
+### Run Web, Mobile, and Rails together
+
+After completing each app's setup above, use separate terminals:
+
+- **Web:** From the repository root, run `pnpm --filter web dev` (port `3000`).
+- **Mobile:** From the root, run `pnpm --filter mobile start` (Metro on port
+  `8081`). In another terminal, launch the app with `pnpm --filter mobile ios`
+  or `pnpm --filter mobile android`. Mobile calls Web on port `3000`.
+- **Rails:** Start the dedicated PostgreSQL cluster, set its connection
+  variables in the Rails terminal, then run `bin/dev` from
+  `apps/training-engine/` (port `3001`).
+
 ## Checks
 
 ```sh
@@ -138,7 +163,8 @@ pnpm --filter web build
 ```
 
 [GitHub Actions CI](.github/workflows/ci.yml) runs these checks on pull requests
-and pushes to `main`, using a frozen lockfile.
+and pushes to `main`, using a frozen pnpm lockfile. A separate job checks the
+Training Engine against PostgreSQL with its own Bundler lockfile.
 
 ## AI-assisted development
 

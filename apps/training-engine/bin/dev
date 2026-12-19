@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+ENV["PORT"] ||= "3001"
+ENV["BINDING"] ||= "127.0.0.1"
+
+exec "./bin/rails", "server", *ARGV

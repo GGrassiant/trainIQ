@@ -1,9 +1,9 @@
 # TrainIQ V1 roadmap
 
-The [current implementation](README.md#current-status-and-stack) is a read-only
-Intervals.icu overview on Web and Mobile. V1 adds goal setting, weekly planning,
-daily adaptation, and synchronization with Intervals.icu. Athletes stay in
-control of what changes.
+The [current implementation](README.md#current-status-and-stack) provides a
+read-only Intervals.icu overview on Web and Mobile and a standalone Rails
+Training Engine foundation. The V1 objective is manual, athlete-driven weekly
+planning. Athletes build and adjust their own week.
 
 Checked milestones are implemented and verified. Unchecked milestones are open;
 items marked **Explore** are evaluations rather than implementation commitments.
@@ -60,24 +60,28 @@ require separate layers in the code.
 
 ## 4. Core Product Features
 
-- [ ] Deliver a meaningful backend feature in Ruby on Rails. Choose the first
-  use case based on a concrete need, such as webhook intake or reconciliation.
+- [x] Establish the independent Rails Training Engine with PostgreSQL and its
+  own checks.
+- [ ] Add the Rails domain data, lifecycle rules, and persistence needed for
+  manual weekly planning.
 - [ ] Capture the athlete's training philosophy, goals, and target events.
 - [ ] Define seasonal routines and reference weeks.
-- [ ] Build a flexible weekly training plan from the routine, recent activity,
-  and recovery.
+- [ ] Let athletes create and edit a weekly plan manually, using their routine,
+  recent activity, and recovery as context.
 - [ ] Track weekly objectives and progress against completed activities.
 - [ ] Capture daily readiness, motivation, and available time.
 - [ ] Use weather to inform indoor and outdoor training options.
-- [ ] Offer daily adaptations based on readiness, time, weather, recent
-  activity, and remaining objectives. Compare the planned session with
-  alternatives, including combinations of activities where useful.
+- [ ] Let athletes adjust planned sessions manually as readiness, time, and
+  conditions change.
+- [ ] Add athlete-authorized Intervals.icu OAuth integration in the Node.js
+  application layer.
 - [ ] Publish confirmed planned workouts to Intervals.icu and reconcile them
   with recorded activity, including when the Mobile app is closed.
 
 Intervals.icu remains the source of truth for recorded activities and the
-published calendar. TrainIQ owns its training preferences, routines, and
-adaptation decisions. Synchronization must:
+published calendar. The Training Engine owns TrainIQ's training domain data,
+business invariants, lifecycle management, and persistence. Synchronization
+belongs in the Node.js application layer and must:
 
 - Modify only TrainIQ-owned workouts with athlete authorization. Preserve
   manually created workouts and never delete a completed activity.
@@ -87,10 +91,17 @@ adaptation decisions. Synchronization must:
 - Remove obsolete workouts only once replacement or cancellation is certain.
   Avoid compensating for missed sessions by overloading future ones.
 
-## 5. Artificial Intelligence
+## 5. V2 — Future Recommendations
+
+V2 recommendations follow manual planning in V1. Recommendation
+logic and computational algorithms belong in Node.js/TypeScript, with
+TanStack AI where appropriate. AI proposes, Rails validates and persists, and
+the athlete decides.
 
 - [ ] Recommend training options using the athlete's goals, recent activity,
   readiness, and available time.
+- [ ] Compare the planned session with alternatives, including combinations
+  of activities where useful.
 - [ ] Require structured AI outputs and validate them against training
   constraints. Keep authorization, synchronization, and calendar changes in
   deterministic application logic.
@@ -133,24 +144,24 @@ Local agent and skill configurations remain optional. Follow the
 
 ## Proposed target architecture
 
-Solid arrows show the current data flow. Dashed arrows show possible
-extensions and do not prescribe deployment or service boundaries.
+Solid arrows show the current data flow, including the engine's own database.
+Dashed arrows show future integrations.
 
 ```mermaid
 flowchart LR
     Web["Web · React and TanStack Router"] --> App["TanStack Start · Node.js and TypeScript"]
     Mobile["Mobile · React Native Community CLI"] -->|JSON API| App
     App -->|Server-side reads validated with Zod| Intervals["Intervals.icu"]
-    App -.-> DB["Persistence · PostgreSQL candidate"]
-    App -.-> AI["AI recommendations · TanStack AI candidate"]
-    App -.-> Rails["Rails · first backend use case to be selected"]
+    App -.->|Server-to-server REST JSON| Rails["Rails · Training Engine"]
+    Rails -->|Owns schema and data| DB["PostgreSQL"]
+    App -.-> AI["Future recommendations · TanStack AI"]
 ```
 
 | Area | Current approach or open decision |
 | --- | --- |
 | Server state | Mobile uses TanStack Query. Evaluate it for Web if client-side server state needs it. |
-| API contracts | Keep the locale-neutral JSON API. Evaluate tRPC against that contract if the API grows, accounting for older Mobile clients. |
-| Persistence | PostgreSQL is a candidate for TrainIQ-owned data; no database has been selected. |
-| Backend and automation | Node.js serves the app today. Plan one bounded Rails feature without duplicating business rules. Active Job and Solid Queue are candidates if a background workload calls for them. |
-| AI integration | TanStack AI and model providers are still under evaluation. |
-| Quality | Vitest and Jest run in CI today. End-to-end coverage, AI evaluations, and production deployment checks are open work. |
+| API contracts | Node will call the Training Engine over locale-neutral REST JSON. The contract is the boundary for replacing the engine. |
+| Persistence | Rails owns the Training Engine database and migrations. Node has no direct access to that database. |
+| Training rules | Rails validates invariants and lifecycle transitions. It does not recommend, score, or optimize workouts or schedules. |
+| AI integration | Future recommendations live in the Node.js application layer, with TanStack AI where useful. |
+| Quality | Vitest and Jest cover Web and Mobile. The Rails job runs Minitest, lint, type checking, and security checks. |
