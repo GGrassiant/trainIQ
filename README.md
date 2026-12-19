@@ -60,8 +60,8 @@ are `null`. See the [architecture notes](ROADMAP.md#proposed-target-architecture
 for the current data flow and the Training Engine boundary.
 
 The Training Engine owns TrainIQ's training domain data, business invariants,
-lifecycle management, and persistence. Node/TanStack Start will call it over a
-REST JSON API when the first domain feature needs integration. Only Rails
+lifecycle management, and persistence. Web Settings reads and saves training
+targets through the local Rails REST JSON API. Only Rails
 accesses the Training Engine database. Intervals.icu stays an external data
 source handled by the Node application.
 
@@ -108,6 +108,14 @@ Web uses the React version pinned in `apps/web/package.json`.
 Web app for trusted local development (http://127.0.0.1:3000).
 Copy `apps/web/.env.example` to `apps/web/.env.local` and set
 `INTERVALS_API_KEY` (Intervals.icu → Settings → Developer Settings), then:
+
+For training targets, set `TRAINING_ENGINE_BASE_URL` and
+`TRAINING_ENGINE_ATHLETE_ID` in the same server-side file, using the example
+loopback URL and a synthetic UUID. Start the development Training Engine as
+described below. The philosophy routes are available only in Rails development
+and test, not production. The UUID is shared by every Web visitor and is not
+authentication: keep both servers on loopback and use synthetic data only.
+Opening Settings never creates a philosophy; the first explicit save does.
 
 ```sh
 pnpm --filter web dev

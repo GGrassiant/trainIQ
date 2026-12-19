@@ -6,6 +6,10 @@ import { defaultLocale, type LocaleContext } from "./lib/i18n/locale";
 import { routeTree } from "./routeTree.gen";
 
 vi.mock("./styles.css?url", () => ({ default: "/assets/styles.css" }));
+vi.mock("./lib/training-philosophy.functions", () => ({
+  loadTrainingPhilosophy: async () => ({ status: "unset" }),
+  saveTrainingPhilosophy: vi.fn(),
+}));
 
 const defaultContext: LocaleContext = { locale: defaultLocale, languagePreference: "auto" };
 const routes = [

@@ -14,7 +14,7 @@ it("labels the selector in the current language and selects the saved preference
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={createI18n("fr")}>
       <RouterContextProvider router={router}>
-        <LanguageSelector preference="fr" />
+        <LanguageSelector preference="fr" isSaving={false} onSavingChange={() => {}} />
       </RouterContextProvider>
     </I18nextProvider>,
   );
