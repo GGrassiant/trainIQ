@@ -29,6 +29,30 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("uses a fresh philosophy read when returning to Settings without waiting for Rails to respond", async () => {
+  const freshRead = Promise.withResolvers<Awaited<ReturnType<typeof loadTrainingPhilosophy>>>();
+  vi.mocked(loadTrainingPhilosophy)
+    .mockResolvedValueOnce({ status: "unset" })
+    .mockReturnValueOnce(freshRead.promise);
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ["/settings"] }),
+    context: { locale: defaultLocale, languagePreference: "auto" },
+  });
+  await router.load();
+  const firstRead = router.state.matches.find((match) => match.routeId === "/settings")?.loaderData?.philosophy;
+  await expect(firstRead).resolves.toEqual({ status: "unset" });
+
+  await router.navigate({ to: "/week" });
+  await router.navigate({ to: "/settings" });
+  const returnRead = router.state.matches.find((match) => match.routeId === "/settings")?.loaderData?.philosophy;
+  expect(returnRead).toBeDefined();
+  expect(returnRead).not.toBe(firstRead);
+  const saved = { activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 2 };
+  freshRead.resolve({ status: "saved", philosophy: saved });
+  await expect(returnRead).resolves.toEqual({ status: "saved", philosophy: saved });
+});
+
 it("prevents either save from overtaking the other and re-enables it after failure", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const philosophyLoad = Promise.withResolvers<Awaited<ReturnType<typeof loadTrainingPhilosophy>>>();

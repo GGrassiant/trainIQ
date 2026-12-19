@@ -48,9 +48,13 @@ function Settings() {
 }
 
 export const Route = createFileRoute("/settings")({
-  loader: ({ abortController }) => ({
-    philosophy: loadTrainingPhilosophy({ signal: abortController.signal })
-      .catch(() => ({ status: "error" as const })),
-  }),
+  loader: {
+    // Use the new promise on return; only the philosophy panel waits for Rails.
+    staleReloadMode: "blocking",
+    handler: ({ abortController }) => ({
+      philosophy: loadTrainingPhilosophy({ signal: abortController.signal })
+        .catch(() => ({ status: "error" as const })),
+    }),
+  },
   component: Settings,
 });
