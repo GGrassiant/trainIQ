@@ -1,3 +1,4 @@
+import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider } from "react-i18next";
 import { expect, it } from "vitest";
@@ -5,9 +6,16 @@ import { createI18n } from "./i18n";
 import { LanguageSelector } from "./language-selector";
 
 it("labels the selector in the current language and selects the saved preference", () => {
+  const router = createRouter({
+    routeTree: createRootRoute(),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+
   const html = renderToStaticMarkup(
     <I18nextProvider i18n={createI18n("fr")}>
-      <LanguageSelector preference="fr" />
+      <RouterContextProvider router={router}>
+        <LanguageSelector preference="fr" />
+      </RouterContextProvider>
     </I18nextProvider>,
   );
 

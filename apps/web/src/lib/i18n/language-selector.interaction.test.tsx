@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
@@ -17,7 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("waits for Apply, preserves the current language on failure, and reloads after a successful retry", async () => {
+it("keeps Settings open during a delayed save, recovers from failure, and reloads after retry", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const initialSave = Promise.withResolvers<void>();
   const save = vi.mocked(saveLanguagePreference);
@@ -26,12 +27,25 @@ it("waits for Apply, preserves the current language on failure, and reloads afte
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
+  const history = createMemoryHistory({ initialEntries: ["/settings"] });
+  const rootRoute = createRootRoute();
+  const settingsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/settings",
+  });
+  const goalsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/goals",
+  });
+  const router = createRouter({ history, routeTree: rootRoute.addChildren([settingsRoute, goalsRoute]) });
 
   try {
     await act(async () => {
       root.render(
         <I18nextProvider i18n={createI18n("fr")}>
-          <LanguageSelector preference="fr" />
+          <RouterContextProvider router={router}>
+            <LanguageSelector preference="fr" />
+          </RouterContextProvider>
         </I18nextProvider>,
       );
     });
@@ -55,7 +69,19 @@ it("waits for Apply, preserves the current language on failure, and reloads afte
     await act(async () => apply.click());
     expect(save).toHaveBeenCalledExactlyOnceWith({ data: "es" });
     expect(apply.disabled).toBe(true);
+    expect(container.querySelector("[role=status]")?.textContent).toBe("Enregistrement…");
     expect(reload).not.toHaveBeenCalled();
+
+    await act(async () => history.push("/SETTINGS/?section=language#main-content"));
+    expect(history.location.hash).toBe("#main-content");
+
+    await act(async () => history.push("/settings/missing"));
+    expect(history.location.pathname).toBe("/SETTINGS/");
+
+    await act(async () => history.push("/goals"));
+    expect(history.location.pathname).toBe("/SETTINGS/");
+    expect(container.querySelector("select")).toBe(select);
+    expect(apply.disabled).toBe(true);
 
     await act(async () => initialSave.reject(new Error("Request failed")));
     expect(container.querySelector("[role=alert]")?.textContent).toContain(
