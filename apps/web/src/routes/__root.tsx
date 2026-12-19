@@ -1,3 +1,4 @@
+import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
 import { createLink, createRootRouteWithContext, HeadContent, Outlet, Scripts, useMatches, useRouteContext, useRouter } from "@tanstack/react-router";
 import Activity from "lucide-react/icons/activity";
 import CalendarDays from "lucide-react/icons/calendar-days";
@@ -10,6 +11,7 @@ import { I18nextProvider, useTranslation } from "react-i18next";
 import { createI18n } from "../lib/i18n/i18n";
 import type { LocaleContext } from "../lib/i18n/locale";
 import stylesheet from "../styles.css?url";
+import { cssVariablesResolver, theme } from "../theme";
 
 const destinations = [
   { to: "/", label: "dashboard", icon: LayoutDashboard },
@@ -49,15 +51,18 @@ function RootDocument({ children }: { children: ReactNode }) {
   const pageTitle = destination ? i18n.t(`navigation.${destination.label}`) : i18n.t("navigation.notFound");
 
   return (
-    <html lang={locale.tag}>
+    <html lang={locale.tag} {...mantineHtmlProps}>
       <head>
+        <ColorSchemeScript defaultColorScheme="auto" />
         <HeadContent />
         <title>{`${pageTitle} | TrainIQ`}</title>
       </head>
       <body>
-        <I18nextProvider i18n={i18n}>
-          {children}
-        </I18nextProvider>
+        <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
+          <I18nextProvider i18n={i18n}>
+            {children}
+          </I18nextProvider>
+        </MantineProvider>
         <Scripts />
       </body>
     </html>

@@ -4,6 +4,7 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  resolve: { dedupe: ["react", "react-dom"] },
   server: {
     host: "127.0.0.1",
     port: 3000,
@@ -13,7 +14,7 @@ export default defineConfig({
   environments: {
     ssr: {
       optimizeDeps: { noDiscovery: false },
-      resolve: { noExternal: ["@tanstack/react-router", "react-i18next", "lucide-react", "react", "react-dom"] },
+      resolve: { noExternal: ["@mantine/core", "@mantine/hooks", "@tanstack/react-router", "react-i18next", "lucide-react", "react", "react-dom"] },
     },
   },
   plugins: [

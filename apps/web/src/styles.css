@@ -1,21 +1,24 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/space-grotesk";
 @import "./design-tokens.generated.css";
+@import "@mantine/core/styles/default-css-variables.layer.css";
+@import "@mantine/core/styles/global.layer.css";
+@import "@mantine/core/styles/UnstyledButton.layer.css";
+@import "@mantine/core/styles/Button.layer.css";
+@import "@mantine/core/styles/Group.layer.css";
+@import "@mantine/core/styles/Input.layer.css";
+@import "@mantine/core/styles/Paper.layer.css";
+@import "@mantine/core/styles/Title.layer.css";
 
 :root {
+  --body-font: "Inter Variable", system-ui, sans-serif;
   --display-font: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 
-  color-scheme: light;
+  color-scheme: var(--mantine-color-scheme, light);
   background-color: var(--background);
   color: var(--text);
-  font-family: "Inter Variable", system-ui, sans-serif;
+  font-family: var(--body-font);
   line-height: 1.5;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-  }
 }
 
 body {
@@ -305,8 +308,8 @@ h2 {
   font-size: 1.5rem;
 }
 
-.philosophy-panel h2 {
-  font-size: 1.5rem;
+.philosophy-panel {
+  --paper-border-color: var(--border);
 }
 
 .philosophy-panel form {
@@ -320,41 +323,41 @@ h2 {
   margin-block: var(--space-lg);
 }
 
-.philosophy-fields > div,
+.philosophy-panel .mantine-TextInput-wrapper {
+  --input-bg: var(--surface);
+  --input-bd-focus: var(--accent);
+}
+
+.philosophy-panel .mantine-TextInput-wrapper:not([data-error], :focus-within) {
+  --input-bd: var(--muted);
+}
+
+.philosophy-panel .mantine-TextInput-input {
+  box-sizing: border-box;
+  /* Keep native number steppers that Mantine's input styles hide. */
+  appearance: revert;
+}
+
+.philosophy-panel .mantine-TextInput-input::-webkit-inner-spin-button {
+  appearance: revert;
+}
+
+.philosophy-panel .mantine-Button-root {
+  min-block-size: var(--button-height);
+  block-size: auto;
+  padding-block: var(--space-sm);
+}
+
+.philosophy-panel .mantine-Button-label {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .philosophy-rest {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-}
-
-.philosophy-fields input,
-.philosophy-panel button {
-  box-sizing: border-box;
-  max-inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: 0.375em 0.75em;
-  border: 1px solid var(--muted);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-}
-
-.philosophy-panel button {
-  border-color: var(--electric);
-  background: var(--electric);
-  color: var(--on-electric);
-  font-weight: 600;
-}
-
-.philosophy-panel button:disabled {
-  border-color: var(--border);
-  background: var(--background);
-  color: var(--muted);
-}
-
-.philosophy-panel [role="status"] {
-  margin-inline-start: var(--space-md);
+  gap: var(--space-xs);
 }
 
 .portal-message,

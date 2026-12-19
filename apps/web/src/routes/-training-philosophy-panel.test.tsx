@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 
+import { MantineProvider } from "@mantine/core";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, expect, it, vi } from "vitest";
 import { createI18n } from "../lib/i18n/i18n";
 import { saveTrainingPhilosophy } from "../lib/training-philosophy.functions";
+import { theme } from "../theme";
 import { TrainingPhilosophyPanel } from "./-training-philosophy-panel";
 
 vi.mock("../lib/training-philosophy.functions", () => ({
@@ -29,7 +31,9 @@ it("does not turn empty inputs into zero and preserves a draft on failure", asyn
   try {
     await act(async () => root.render(
       <I18nextProvider i18n={createI18n("en")}>
-        <TrainingPhilosophyPanel initial={null} saving={false} disabled={false} onSavingChange={() => {}} />
+        <MantineProvider theme={theme}>
+          <TrainingPhilosophyPanel initial={null} saving={false} disabled={false} onSavingChange={() => {}} />
+        </MantineProvider>
       </I18nextProvider>,
     ));
     const inputs = container.querySelectorAll("input");
@@ -74,10 +78,12 @@ it.each([
   try {
     await act(async () => root.render(
       <I18nextProvider i18n={createI18n(language)}>
-        <TrainingPhilosophyPanel
-          initial={{ activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 2 }}
-          saving={false} disabled={false} onSavingChange={() => {}}
-        />
+        <MantineProvider theme={theme}>
+          <TrainingPhilosophyPanel
+            initial={{ activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 2 }}
+            saving={false} disabled={false} onSavingChange={() => {}}
+          />
+        </MantineProvider>
       </I18nextProvider>,
     ));
     expect(container.querySelector("input")?.value).toBe("5");
@@ -100,10 +106,12 @@ it("shows Rails field errors beside the affected field and retains the draft", a
   try {
     await act(async () => root.render(
       <I18nextProvider i18n={createI18n("en")}>
-        <TrainingPhilosophyPanel
-          initial={{ activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 2 }}
-          saving={false} disabled={false} onSavingChange={() => {}}
-        />
+        <MantineProvider theme={theme}>
+          <TrainingPhilosophyPanel
+            initial={{ activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 2 }}
+            saving={false} disabled={false} onSavingChange={() => {}}
+          />
+        </MantineProvider>
       </I18nextProvider>,
     ));
     const input = container.querySelector<HTMLInputElement>("#philosophy-activeDaysPerWeek");

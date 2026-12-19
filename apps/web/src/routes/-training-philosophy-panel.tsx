@@ -1,3 +1,4 @@
+import { Button, Group, TextInput } from "@mantine/core";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { saveTrainingPhilosophy } from "../lib/training-philosophy.functions";
@@ -85,29 +86,31 @@ export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingCha
       {!hasSaved && <p>{t("philosophy.unset")}</p>}
       <div className="philosophy-fields">
         {fields.map((field) => (
-          <div key={field}>
-            <label htmlFor={`philosophy-${field}`}>{t(`philosophy.${field}`)}</label>
-            <input
-              id={`philosophy-${field}`}
-              type="number"
-              inputMode="numeric"
-              step="1"
-              value={draft[field]}
-              disabled={saving}
-              aria-invalid={invalidFields.includes(field)}
-              aria-describedby={invalidFields.includes(field) ? `philosophy-${field}-error` : undefined}
-              onChange={(event) => changeTarget(field, event.currentTarget.value)}
-            />
-            {invalidFields.includes(field) && <span id={`philosophy-${field}-error`}>{t("philosophy.outOfRange")}</span>}
-          </div>
+          <TextInput
+            key={field}
+            id={`philosophy-${field}`}
+            label={t(`philosophy.${field}`)}
+            type="number"
+            inputMode="numeric"
+            step="1"
+            size="md"
+            value={draft[field]}
+            disabled={saving}
+            error={invalidFields.includes(field) && t("philosophy.outOfRange")}
+            onChange={(event) => changeTarget(field, event.currentTarget.value)}
+          />
         ))}
         <div className="philosophy-rest">
           <span id="philosophy-rest-days-label">{t("philosophy.restDaysPerWeek")}</span>
           <output aria-labelledby="philosophy-rest-days-label">{restDays ?? "—"}</output>
         </div>
       </div>
-      <button type="submit" disabled={saving || disabled}>{saving ? t("philosophy.saving") : t("philosophy.save")}</button>
-      <span role="status">{saving ? t("philosophy.saving") : feedback?.status === "saved" ? t("philosophy.saved") : ""}</span>
+      <Group gap="md">
+        <Button type="submit" size="md" disabled={saving || disabled}>
+          {saving ? t("philosophy.saving") : t("philosophy.save")}
+        </Button>
+        <span role="status">{saving ? t("philosophy.saving") : feedback?.status === "saved" ? t("philosophy.saved") : ""}</span>
+      </Group>
       {feedback?.status === "error" && <p role="alert">{t("philosophy.saveError")}</p>}
       {feedback?.status === "incomplete" && <p role="alert">{t("philosophy.invalid")}</p>}
       {feedback?.status === "invalid" && <p role="alert">{t("philosophy.checkTargets")}</p>}

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { MantineProvider } from "@mantine/core";
 import { createMemoryHistory, createRouter, RouterContextProvider, useLoaderData } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,6 +11,7 @@ import { saveLanguagePreference } from "../lib/i18n/language-preference.function
 import { defaultLocale } from "../lib/i18n/locale";
 import { loadTrainingPhilosophy, saveTrainingPhilosophy } from "../lib/training-philosophy.functions";
 import { routeTree } from "../routeTree.gen";
+import { theme } from "../theme";
 import { Route } from "./settings";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -76,7 +78,9 @@ it("prevents either save from overtaking the other and re-enables it after failu
     if (!Settings) throw new Error("Missing settings component");
     await act(async () => root.render(
       <I18nextProvider i18n={createI18n("en")}>
-        <RouterContextProvider router={router}><Settings /></RouterContextProvider>
+        <MantineProvider theme={theme}>
+          <RouterContextProvider router={router}><Settings /></RouterContextProvider>
+        </MantineProvider>
       </I18nextProvider>,
     ));
     expect(container.querySelector(".philosophy-panel [role=status]")?.textContent).toBe("Loading training targets…");

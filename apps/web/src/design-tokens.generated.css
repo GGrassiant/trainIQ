@@ -21,14 +21,12 @@
   --radius: 1rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #10111E;
-    --surface: #17182B;
-    --border: #34354C;
-    --text: #F8F8FA;
-    --muted: #B6B7CB;
-    --accent: #ABABFF;
-    --selected: #27274F;
-  }
+:root[data-mantine-color-scheme="dark"] {
+  --background: #10111E;
+  --surface: #17182B;
+  --border: #34354C;
+  --text: #F8F8FA;
+  --muted: #B6B7CB;
+  --accent: #ABABFF;
+  --selected: #27274F;
 }
