@@ -10,11 +10,41 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as GoalsRouteImport } from './routes/goals'
+import { Route as RoutinesRouteImport } from './routes/routines'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WeekRouteImport } from './routes/week'
 import { Route as ApiTrainingOverviewRouteImport } from './routes/api/training-overview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActivitiesRoute = ActivitiesRouteImport.update({
+  id: '/activities',
+  path: '/activities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoalsRoute = GoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutinesRoute = RoutinesRouteImport.update({
+  id: '/routines',
+  path: '/routines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeekRoute = WeekRouteImport.update({
+  id: '/week',
+  path: '/week',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrainingOverviewRoute = ApiTrainingOverviewRouteImport.update({
@@ -25,27 +55,69 @@ const ApiTrainingOverviewRoute = ApiTrainingOverviewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/goals': typeof GoalsRoute
+  '/routines': typeof RoutinesRoute
+  '/settings': typeof SettingsRoute
+  '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/goals': typeof GoalsRoute
+  '/routines': typeof RoutinesRoute
+  '/settings': typeof SettingsRoute
+  '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/goals': typeof GoalsRoute
+  '/routines': typeof RoutinesRoute
+  '/settings': typeof SettingsRoute
+  '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/training-overview'
+  fullPaths:
+    | '/'
+    | '/activities'
+    | '/goals'
+    | '/routines'
+    | '/settings'
+    | '/week'
+    | '/api/training-overview'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/training-overview'
-  id: '__root__' | '/' | '/api/training-overview'
+  to:
+    | '/'
+    | '/activities'
+    | '/goals'
+    | '/routines'
+    | '/settings'
+    | '/week'
+    | '/api/training-overview'
+  id:
+    | '__root__'
+    | '/'
+    | '/activities'
+    | '/goals'
+    | '/routines'
+    | '/settings'
+    | '/week'
+    | '/api/training-overview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ActivitiesRoute: typeof ActivitiesRoute
+  GoalsRoute: typeof GoalsRoute
+  RoutinesRoute: typeof RoutinesRoute
+  SettingsRoute: typeof SettingsRoute
+  WeekRoute: typeof WeekRoute
   ApiTrainingOverviewRoute: typeof ApiTrainingOverviewRoute
 }
 
@@ -56,6 +128,41 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activities': {
+      id: '/activities'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof ActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/goals': {
+      id: '/goals'
+      path: '/goals'
+      fullPath: '/goals'
+      preLoaderRoute: typeof GoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routines': {
+      id: '/routines'
+      path: '/routines'
+      fullPath: '/routines'
+      preLoaderRoute: typeof RoutinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/week': {
+      id: '/week'
+      path: '/week'
+      fullPath: '/week'
+      preLoaderRoute: typeof WeekRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/training-overview': {
@@ -70,6 +177,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ActivitiesRoute: ActivitiesRoute,
+  GoalsRoute: GoalsRoute,
+  RoutinesRoute: RoutinesRoute,
+  SettingsRoute: SettingsRoute,
+  WeekRoute: WeekRoute,
   ApiTrainingOverviewRoute: ApiTrainingOverviewRoute,
 }
 export const routeTree = rootRouteImport

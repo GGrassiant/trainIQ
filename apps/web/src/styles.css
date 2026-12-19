@@ -13,6 +13,7 @@
   --text: #17182b;
   --muted: #686879;
   --accent: var(--electric);
+  --selected: #eeeeff;
   --radius: 1rem;
   --display-font: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 
@@ -31,6 +32,7 @@
     --text: #f8f8fa;
     --muted: #b6b7cb;
     --accent: #ababff;
+    --selected: #27274f;
     color-scheme: dark;
   }
 }
@@ -53,30 +55,159 @@ h2 {
   outline-offset: 3px;
 }
 
-.page-width {
-  box-sizing: border-box;
-  max-inline-size: 72rem;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 3rem);
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.site-header {
+.portal-shell {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+  color: var(--accent);
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.portal-sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding-block: 1.5rem;
+  flex-direction: column;
+  gap: 1.5rem;
+  block-size: 100dvh;
+  padding: 1.5rem 1rem;
+  overflow: auto;
+  border-inline-end: 1px solid var(--border);
+  background-color: var(--surface);
 }
 
 .wordmark {
   color: var(--accent);
-  font-size: clamp(2rem, 1.65rem + 1.5vw, 2.75rem);
+  font-family: var(--display-font);
+  font-size: 2rem;
+  font-weight: 700;
   letter-spacing: -0.06em;
+  line-height: 1.2;
 }
 
 .wordmark-dot {
   color: var(--magenta);
+}
+
+.portal-nav,
+.portal-nav ul {
+  display: flex;
+  flex: 1;
+}
+
+.portal-nav ul {
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-nav li:last-child {
+  margin-block-start: auto;
+}
+
+.portal-nav a {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0.5rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.portal-nav svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.portal-nav a:hover {
+  background-color: var(--background);
+}
+
+.portal-nav a[aria-current="page"] {
+  border-inline-start-color: var(--accent);
+  background-color: var(--selected);
+  color: var(--accent);
+}
+
+.portal-nav a[aria-current="page"] svg {
+  color: currentColor;
+}
+
+.portal-content {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.portal-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.portal-page h1 {
+  font-size: clamp(1.75rem, 1.5rem + 1.8vw, 2.5rem);
+}
+
+@media (max-width: 54rem) {
+  .portal-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .portal-sidebar {
+    position: static;
+    gap: 1rem;
+    block-size: auto;
+    overflow: visible;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .portal-nav ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+
+  .portal-nav li:last-child {
+    margin-block-start: 0;
+  }
 }
 
 .language-selector,
@@ -121,13 +252,6 @@ h2 {
 .language-selector [role="alert"] {
   flex-basis: 100%;
   margin: 0;
-}
-
-.overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  padding-block-end: 2rem;
 }
 
 .training-state {
@@ -187,7 +311,8 @@ h2 {
 }
 
 .recent-activities,
-.overview-message {
+.portal-message,
+.settings-panel {
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -199,7 +324,7 @@ h2 {
   font-size: 1.5rem;
 }
 
-.overview-message,
+.portal-message,
 .empty-activities {
   margin: 0;
   color: var(--muted);

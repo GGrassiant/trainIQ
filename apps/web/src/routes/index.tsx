@@ -17,9 +17,10 @@ function TrainingOverviewError() {
   const { t } = useTranslation();
 
   return (
-    <main className="page-width overview">
-      <p className="overview-message">{t('overview.loadError')}</p>
-    </main>
+    <div className="portal-page">
+      <h1>{t('navigation.dashboard')}</h1>
+      <p className="portal-message">{t('overview.loadError')}</p>
+    </div>
   );
 }
 
@@ -30,7 +31,8 @@ function Home() {
   if (overview === null) return <TrainingOverviewError />;
 
   return (
-    <main className="page-width overview">
+    <div className="portal-page">
+      <h1>{t('navigation.dashboard')}</h1>
       <section className="training-state">
         <div className="training-state-heading">
           <h2>{t('overview.trainingState')}</h2>
@@ -94,7 +96,7 @@ function Home() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }
 

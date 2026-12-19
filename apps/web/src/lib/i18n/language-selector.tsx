@@ -1,3 +1,4 @@
+import { trimPathRight, useBlocker } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { saveLanguagePreference } from "./language-preference.functions";
@@ -9,6 +10,13 @@ export function LanguageSelector({ preference }: { preference: LanguagePreferenc
   const [isSaving, setIsSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const canApply = pendingPreference !== preference && !isSaving;
+
+  useBlocker({
+    shouldBlockFn: ({ current, next }) =>
+      trimPathRight(current.pathname).toLowerCase() !== trimPathRight(next.pathname).toLowerCase(),
+    disabled: !isSaving,
+    enableBeforeUnload: false,
+  });
 
   function changePreference(value: string) {
     if (value === "auto" || isSupportedLanguage(value)) {
@@ -49,7 +57,10 @@ export function LanguageSelector({ preference }: { preference: LanguagePreferenc
         </select>
       </label>
       {" "}
-      <button type="submit" disabled={!canApply}>{t("language.apply")}</button>
+      <button type="submit" disabled={!canApply}>
+        {isSaving ? t("language.saving") : t("language.apply")}
+      </button>
+      <span role="status" className="visually-hidden">{isSaving ? t("language.saving") : ""}</span>
       {saveFailed && <p role="alert">{t("language.saveError")}</p>}
     </form>
   );
