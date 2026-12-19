@@ -7,6 +7,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "NITRO_HOST=127.0.0.1 NITRO_PORT=3000 node --env-file-if-exists=.env.local .output/server/index.mjs",
+    "tokens:generate": "node scripts/design-tokens.mjs",
+    "tokens:check": "node scripts/design-tokens.mjs --check",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -29,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9",
+    "@trainiq/design-tokens": "workspace:*",
     "@types/negotiator": "0.6.5",
     "@types/node": "^22",
     "@types/react": "^19",

@@ -17,6 +17,7 @@
     "@react-navigation/bottom-tabs": "7.23.0",
     "@react-navigation/native": "7.5.4",
     "@tanstack/react-query": "^5.104.2",
+    "@trainiq/design-tokens": "workspace:*",
     "@trainiq/translations": "workspace:*",
     "i18next": "27.2.13",
     "lucide-react-native": "1.94.0",

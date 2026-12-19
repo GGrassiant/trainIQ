@@ -1,20 +1,8 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/space-grotesk";
+@import "./design-tokens.generated.css";
 
 :root {
-  /* Brand and light/dark colors match apps/mobile/theme.ts. */
-  --electric: #3939e8;
-  --lime: #c5f078;
-  --magenta: #db4bc3;
-  --on-electric: #ffffff;
-  --background: #f8f8fa;
-  --surface: #ffffff;
-  --border: #e4e5ef;
-  --text: #17182b;
-  --muted: #686879;
-  --accent: var(--electric);
-  --selected: #eeeeff;
-  --radius: 1rem;
   --display-font: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 
   color-scheme: light;
@@ -26,13 +14,6 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #10111e;
-    --surface: #17182b;
-    --border: #34354c;
-    --text: #f8f8fa;
-    --muted: #b6b7cb;
-    --accent: #ababff;
-    --selected: #27274f;
     color-scheme: dark;
   }
 }
@@ -73,13 +54,13 @@ h2 {
 .skip-link {
   position: fixed;
   z-index: 1;
-  inset-block-start: 1rem;
-  inset-inline-start: 1rem;
-  padding: 0.5rem 0.75rem;
+  inset-block-start: var(--space-lg);
+  inset-inline-start: var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
   border-radius: 0.5rem;
   background-color: var(--surface);
   color: var(--accent);
-  transform: translateY(calc(-100% - 1rem));
+  transform: translateY(calc(-100% - var(--space-lg)));
 }
 
 .skip-link:focus {
@@ -92,9 +73,9 @@ h2 {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-section);
   block-size: 100dvh;
-  padding: 1.5rem 1rem;
+  padding: var(--space-section) var(--space-lg);
   overflow: auto;
   border-inline-end: 1px solid var(--border);
   background-color: var(--surface);
@@ -103,7 +84,7 @@ h2 {
 .wordmark {
   color: var(--accent);
   font-family: var(--display-font);
-  font-size: 2rem;
+  font-size: var(--type-display);
   font-weight: 700;
   letter-spacing: -0.06em;
   line-height: 1.2;
@@ -121,7 +102,7 @@ h2 {
 
 .portal-nav ul {
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -137,7 +118,7 @@ h2 {
   align-items: center;
   gap: 0.625rem;
   min-block-size: 2.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-sm) var(--space-md);
   border-inline-start: 3px solid transparent;
   border-radius: 0.5rem;
   color: var(--text);
@@ -172,13 +153,13 @@ h2 {
   inline-size: 100%;
   max-inline-size: 72rem;
   margin-inline: auto;
-  padding: clamp(1rem, 4vw, 3rem);
+  padding: clamp(var(--space-lg), 4vw, 3rem);
 }
 
 .portal-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--space-section);
 }
 
 .portal-page h1 {
@@ -193,7 +174,7 @@ h2 {
 
   .portal-sidebar {
     position: static;
-    gap: 1rem;
+    gap: var(--space-lg);
     block-size: auto;
     overflow: visible;
     border-inline-end: 0;
@@ -215,12 +196,12 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   min-inline-size: 0;
 }
 
 .language-selector {
-  font-size: 0.875rem;
+  font-size: var(--type-detail);
 }
 
 .language-selector select,
@@ -255,7 +236,7 @@ h2 {
 }
 
 .training-state {
-  padding: clamp(1rem, 4vw, 2rem);
+  padding: clamp(var(--space-lg), 4vw, 2rem);
   border-radius: var(--radius);
   background-color: var(--electric);
   color: var(--on-electric);
@@ -265,12 +246,12 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-md);
   color: var(--lime);
 }
 
 .training-state-heading h2 {
-  font-size: 0.875rem;
+  font-size: var(--type-detail);
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -283,7 +264,7 @@ h2 {
 .training-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--space-lg);
   margin: 1.25rem 0 0;
   overflow-wrap: anywhere;
 }
@@ -292,13 +273,13 @@ h2 {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  gap: 0.25rem;
+  gap: var(--space-xs);
 }
 
 .training-metrics dd {
   margin: 0;
   font-family: var(--display-font);
-  font-size: clamp(2rem, 1.5rem + 3vw, 4rem);
+  font-size: clamp(var(--type-display), 1.5rem + 3vw, 4rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -313,14 +294,14 @@ h2 {
 .recent-activities,
 .portal-message,
 .settings-panel {
-  padding: clamp(1rem, 3vw, 1.5rem);
+  padding: clamp(var(--space-lg), 3vw, var(--space-section));
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--surface);
 }
 
 .recent-activities h2 {
-  margin-block-end: 1rem;
+  margin-block-end: var(--space-lg);
   font-size: 1.5rem;
 }
 
@@ -329,14 +310,14 @@ h2 {
 }
 
 .philosophy-panel form {
-  margin-block-start: 1rem;
+  margin-block-start: var(--space-lg);
 }
 
 .philosophy-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1rem;
-  margin-block: 1rem;
+  gap: var(--space-lg);
+  margin-block: var(--space-lg);
 }
 
 .philosophy-fields > div,
@@ -373,7 +354,7 @@ h2 {
 }
 
 .philosophy-panel [role="status"] {
-  margin-inline-start: 0.75rem;
+  margin-inline-start: var(--space-md);
 }
 
 .portal-message,
@@ -403,7 +384,7 @@ h2 {
 
 .activity-table th {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--type-detail);
   font-weight: 600;
 }
 
@@ -444,5 +425,5 @@ h2 {
 .restricted-activity span {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-sm);
 }

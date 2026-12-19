@@ -33,10 +33,27 @@ and check the Intervals.icu connection.
 The [Mobile concept](docs/design/mobile-concept.png) is the visual reference:
 electric blue-violet for the main panel and selected controls, lime for
 emphasis, a magenta dot on the wordmark, and quiet neutral surfaces around them.
-The first implementation applies that direction to the existing Mobile training
-overview in light and dark mode. Shared colors, spacing, and type sizes live in
-[`apps/mobile/theme.ts`](apps/mobile/theme.ts); component styles stay with their
-screens.
+The shared values for brand colors, light/dark palettes, spacing, type sizes,
+and surface radius live in [`packages/design-tokens/src/index.ts`](packages/design-tokens/src/index.ts).
+Mobile consumes them through [`apps/mobile/theme.ts`](apps/mobile/theme.ts) as
+numbers and colors for `StyleSheet`. Web consumes them as CSS custom properties
+in [`apps/web/src/design-tokens.generated.css`](apps/web/src/design-tokens.generated.css),
+with numeric sizes converted to `rem` so they scale with the browser’s root font size.
+Font families, platform-specific sizes, responsive rules, and component styles
+stay in the apps.
+
+Edit shared values in the token package, then regenerate Web’s CSS:
+
+```sh
+pnpm --filter web tokens:generate
+```
+
+Include the regenerated CSS with the source change. CI runs the same read-only
+freshness check you can run locally:
+
+```sh
+pnpm --filter web tokens:check
+```
 
 ## Current status and stack
 
