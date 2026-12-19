@@ -4,12 +4,16 @@ import { useTranslation } from "react-i18next";
 import { saveLanguagePreference } from "./language-preference.functions";
 import { isSupportedLanguage, type LanguagePreference } from "./locale";
 
-export function LanguageSelector({ preference }: { preference: LanguagePreference }) {
+export function LanguageSelector({ preference, isSaving, disabled = false, onSavingChange }: {
+  preference: LanguagePreference;
+  isSaving: boolean;
+  disabled?: boolean;
+  onSavingChange: (saving: boolean) => void;
+}) {
   const { t } = useTranslation();
   const [pendingPreference, setPendingPreference] = useState(preference);
-  const [isSaving, setIsSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const canApply = pendingPreference !== preference && !isSaving;
+  const canApply = pendingPreference !== preference && !isSaving && !disabled;
 
   useBlocker({
     shouldBlockFn: ({ current, next }) =>
@@ -29,7 +33,7 @@ export function LanguageSelector({ preference }: { preference: LanguagePreferenc
     event.preventDefault();
     if (!canApply) return;
 
-    setIsSaving(true);
+    onSavingChange(true);
     setSaveFailed(false);
 
     try {
@@ -37,7 +41,7 @@ export function LanguageSelector({ preference }: { preference: LanguagePreferenc
       window.location.reload();
     } catch {
       setSaveFailed(true);
-      setIsSaving(false);
+      onSavingChange(false);
     }
   }
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, expect, it, vi } from "vitest";
@@ -17,6 +17,11 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+function LanguageSettings() {
+  const [isSaving, setIsSaving] = useState(false);
+  return <LanguageSelector preference="fr" isSaving={isSaving} onSavingChange={setIsSaving} />;
+}
 
 it("keeps Settings open during a delayed save, recovers from failure, and reloads after retry", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -44,7 +49,7 @@ it("keeps Settings open during a delayed save, recovers from failure, and reload
       root.render(
         <I18nextProvider i18n={createI18n("fr")}>
           <RouterContextProvider router={router}>
-            <LanguageSelector preference="fr" />
+            <LanguageSettings />
           </RouterContextProvider>
         </I18nextProvider>,
       );
