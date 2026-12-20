@@ -1,3 +1,4 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -8,9 +9,10 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, Text } from 'react-native';
 import { TrainingPhilosophyForm } from '../TrainingPhilosophyForm';
 import { i18n } from '../i18n';
+import * as NativeHapticsModule from '../specs/NativeHaptics';
 
 jest.mock('react-native-localize', () =>
   require('react-native-localize/mock/jest'),
@@ -19,6 +21,19 @@ jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
+jest.mock('react-native-screens', () => {
+  const screens = jest.requireActual('react-native-screens');
+  return { ...screens, screensEnabled: () => false };
+});
+jest.mock('../specs/NativeHaptics', () => ({
+  __esModule: true,
+  default: { notifySuccess: jest.fn() },
+}));
+
+const { notifySuccess } = jest.requireMock<{
+  default: { notifySuccess: jest.Mock<void, []> };
+}>('../specs/NativeHaptics').default;
+const Tab = createBottomTabNavigator();
 
 const saved = {
   status: 'saved',
@@ -32,7 +47,7 @@ const saved = {
 
 jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 
-async function setup() {
+async function setup(form = <TrainingPhilosophyForm />) {
   await i18n.changeLanguage('en');
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
@@ -40,9 +55,7 @@ async function setup() {
   await render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
-        <NavigationContainer>
-          <TrainingPhilosophyForm />
-        </NavigationContainer>
+        <NavigationContainer>{form}</NavigationContainer>
       </I18nextProvider>
     </QueryClientProvider>,
   );
@@ -51,9 +64,11 @@ async function setup() {
 
 afterEach(() => {
   jest.restoreAllMocks();
+  notifySuccess.mockReset();
 });
 
 test('retains edits through refetch and language change, then caches the saved response', async () => {
+  const pendingSave = Promise.withResolvers<Response>();
   const fetchMock = jest
     .spyOn(globalThis, 'fetch')
     .mockResolvedValueOnce(Response.json(saved))
@@ -67,7 +82,7 @@ test('retains edits through refetch and language change, then caches the saved r
         },
       }),
     )
-    .mockResolvedValueOnce(Response.json(saved));
+    .mockReturnValueOnce(pendingSave.promise);
   const client = await setup();
   await screen.findByLabelText('Active days per week');
   await fireEvent.changeText(
@@ -82,9 +97,12 @@ test('retains edits through refetch and language change, then caches the saved r
   expect(screen.getByLabelText('Jours actifs par semaine')).toHaveDisplayValue(
     '4',
   );
+  expect(notifySuccess).not.toHaveBeenCalled();
   await fireEvent.press(
     screen.getByRole('button', { name: 'Enregistrer les objectifs' }),
   );
+  expect(notifySuccess).not.toHaveBeenCalled();
+  await act(async () => pendingSave.resolve(Response.json(saved)));
   expect(
     await screen.findByText('Objectifs d’entraînement enregistrés.'),
   ).toBeOnTheScreen();
@@ -92,6 +110,7 @@ test('retains edits through refetch and language change, then caches the saved r
     '5',
   );
   expect(client.getQueryData(['trainingPhilosophy'])).toEqual(saved);
+  expect(notifySuccess).toHaveBeenCalledTimes(1);
   expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({
     activeDaysPerWeek: 4,
     cardioSessionsPerWeek: 3,
@@ -118,6 +137,7 @@ test('shows unset, preserves a failed draft, and handles Rails field validation'
   expect(
     screen.getByText('Enter a valid whole number for each target.'),
   ).toBeOnTheScreen();
+  expect(notifySuccess).not.toHaveBeenCalled();
   await fireEvent.changeText(
     screen.getByLabelText('Active days per week'),
     '8',
@@ -136,11 +156,80 @@ test('shows unset, preserves a failed draft, and handles Rails field validation'
     await screen.findByText('Could not save your training targets. Try again.'),
   ).toBeOnTheScreen();
   expect(screen.getByLabelText('Active days per week')).toHaveDisplayValue('8');
+  expect(notifySuccess).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
   expect(
     await screen.findByText('This target is outside the allowed range.'),
   ).toBeOnTheScreen();
   expect(screen.getByLabelText('Active days per week')).toHaveDisplayValue('8');
+  expect(notifySuccess).not.toHaveBeenCalled();
+});
+
+test('preserves a successful save if the haptics module is missing', async () => {
+  jest.replaceProperty(NativeHapticsModule, 'default', null);
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json({ status: 'unset' }))
+    .mockResolvedValueOnce(Response.json(saved));
+  const client = await setup();
+  await fireEvent.changeText(
+    await screen.findByLabelText('Active days per week'),
+    '5',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Cardio sessions per week'),
+    '3',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Strength sessions per week'),
+    '2',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
+  expect(await screen.findByText('Training targets saved.')).toBeOnTheScreen();
+  expect(client.getQueryData(['trainingPhilosophy'])).toEqual(saved);
+});
+
+test('preserves a successful save if the native haptic call throws', async () => {
+  notifySuccess.mockImplementationOnce(() => {
+    throw new Error('Native feedback unavailable');
+  });
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json(saved))
+    .mockResolvedValueOnce(Response.json(saved));
+  const client = await setup();
+  await screen.findByLabelText('Active days per week');
+  await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
+  expect(await screen.findByText('Training targets saved.')).toBeOnTheScreen();
+  expect(client.getQueryData(['trainingPhilosophy'])).toEqual(saved);
+  expect(notifySuccess).toHaveBeenCalledTimes(1);
+});
+
+test('saves without haptics when the user switches tabs before confirmation', async () => {
+  const pendingSave = Promise.withResolvers<Response>();
+  const updated = {
+    ...saved,
+    philosophy: { ...saved.philosophy, cardioSessionsPerWeek: 4 },
+  };
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json(saved))
+    .mockReturnValueOnce(pendingSave.promise);
+  const client = await setup(
+    <Tab.Navigator>
+      <Tab.Screen name="Profile" component={TrainingPhilosophyForm} />
+      <Tab.Screen name="Other">{() => <Text>Other screen</Text>}</Tab.Screen>
+    </Tab.Navigator>,
+  );
+  await screen.findByLabelText('Active days per week');
+  await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
+  await fireEvent.press(screen.getByText('Other'));
+  expect(await screen.findByText('Other screen')).toBeOnTheScreen();
+  await act(async () => pendingSave.resolve(Response.json(updated)));
+  await waitFor(() =>
+    expect(client.getQueryData(['trainingPhilosophy'])).toEqual(updated),
+  );
+  expect(notifySuccess).not.toHaveBeenCalled();
 });
 
 test('offers retry when the initial read is unavailable', async () => {
