@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { Button, PaperProvider, TextInput } from 'react-native-paper';
 import { trainingPhilosophyTheme } from './paperTheme';
+import NativeHaptics from './specs/NativeHaptics';
 import { palettes, spacing, surfaceRadius, typeSize } from './theme';
 import {
   readTrainingPhilosophy,
@@ -69,8 +70,16 @@ export function TrainingPhilosophyForm() {
       setDraft(null);
       setActiveDaysEdited(false);
       setFeedback('saved');
-      if (Platform.OS === 'ios' && navigation.isFocused()) {
+      if (!navigation.isFocused()) return;
+      if (Platform.OS === 'ios') {
         AccessibilityInfo.announceForAccessibility(i18n.t('philosophy.saved'));
+      }
+      if (result.status === 'saved') {
+        try {
+          NativeHaptics?.notifySuccess();
+        } catch {
+          // A native invocation error must not reject the successful mutation.
+        }
       }
     },
     onError: () => setFeedback('error'),
