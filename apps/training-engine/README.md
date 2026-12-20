@@ -1,14 +1,11 @@
 # TrainIQ Training Engine
 
 This standalone Rails API owns training domain data, business invariants,
-lifecycle management, and persistence. The foundation exposes Rails' built-in
-`GET /up` and a local Training Philosophy API. Node/TanStack Start will call the
-engine over REST JSON in a later change. Rails alone accesses its PostgreSQL
-database.
-
-V1 weekly planning is manual and athlete-driven. Future recommendations and
-optimization belong in the Node.js application layer, with TanStack AI where
-appropriate. AI proposes, Rails validates and persists, and the athlete decides.
+lifecycle management, and persistence. It exposes Rails' `GET /up` and the
+development/test Training Philosophy API used by Web Settings over REST JSON.
+Rails alone accesses its PostgreSQL database. See the
+[project architecture](../../ROADMAP.md#architecture) for the boundary between
+Rails, Node, and external integrations.
 
 ## Local setup
 
@@ -31,68 +28,87 @@ bundle --version
 ```
 
 The engine's [`.ruby-version`](.ruby-version) selects Ruby **4.0.10** inside
-this app. Bundler uses the version recorded in [`Gemfile.lock`](Gemfile.lock).
+this app. Bundler **4.0.20** is recorded in [`Gemfile.lock`](Gemfile.lock).
+If it is missing, run `gem install bundler -v 4.0.20` with the Engine's Ruby.
 
 ### PostgreSQL
 
 Install [PostgreSQL 18](https://www.postgresql.org/download/) alongside any
 existing PostgreSQL installation. On macOS with Homebrew, use
-`brew install postgresql@18`, then select its binaries in this shell:
+`brew install postgresql@18`. Use the versioned tools and the dedicated
+TrainIQ data directory for the following commands:
 
 ```sh
-export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
-postgres --version
+pg_bin="$(brew --prefix postgresql@18)/bin"
+pg_root="$HOME/.local/share/trainiq-pg18"
+"$pg_bin/postgres" --version
 ```
 
-`postgres --version` should report 18.x (verified with 18.7). Use a separate
-cluster for the engine; leave your existing cluster running. Initialize the
-engine cluster once:
+On another platform, set `pg_bin` to the directory containing the PostgreSQL
+18 tools. The version should report 18.x. Initialize the cluster only if
+`$pg_root/data/PG_VERSION` does not already exist:
 
 ```sh
-pg_root="$HOME/.local/share/trainiq-pg18"
 mkdir -p "$pg_root"
 chmod 700 "$pg_root"
-initdb -D "$pg_root/data" --encoding=UTF8 --locale=C --auth-local=trust --auth-host=reject
+"$pg_bin/initdb" -D "$pg_root/data" --encoding=UTF8 --locale=C \
+  --auth-local=trust --auth-host=reject
 ```
 
 Start the dedicated cluster as needed. It uses a private Unix socket on port
 **5433** and has no TCP listener.
 
 ```sh
-pg_root="$HOME/.local/share/trainiq-pg18"
-pg_ctl -D "$pg_root/data" -l "$pg_root/server.log" \
-  -o "-c listen_addresses='' -p 5433 -k '$pg_root'" start
+"$pg_bin/pg_ctl" -D "$pg_root/data" -l "$pg_root/server.log" \
+  -o "-c listen_addresses='' -p 5433 -k '$pg_root'" -w start
 ```
+
+If PostgreSQL reports `postmaster became multithreaded during startup` from a
+shell with no locale set, retry the start command with `LC_ALL=C`.
 
 Create the non-superuser role once, after starting the cluster:
 
 ```sh
-createuser --host="$HOME/.local/share/trainiq-pg18" --port=5433 \
-  --username="$(id -un)" --createdb training_engine
+env -u PGHOSTADDR -u PGSERVICE "$pg_bin/createuser" \
+  --host="$pg_root" --port=5433 --username="$(id -un)" --createdb training_engine
 ```
 
-In each Rails terminal, configure the connection:
+Check the cluster from any shell with the same `pg_bin` and `pg_root`:
 
 ```sh
-export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
-unset DATABASE_URL PRIMARY_DATABASE_URL
+"$pg_bin/pg_ctl" -D "$pg_root/data" status
+env -u PGHOSTADDR -u PGSERVICE "$pg_bin/pg_isready" \
+  --host="$pg_root" --port=5433 --dbname=postgres --username=training_engine
 ```
 
-The role can create `training_engine_development` and `training_engine_test`
-in this isolated cluster. If you use an existing PostgreSQL 18 instance,
-point `PGHOST` and `PGPORT` at it and use a dedicated non-superuser role that
-owns both databases. Rails supports `DATABASE_URL` for development. Tests
-always select `training_engine_test` and use the PostgreSQL connection
-settings above. Keep connection secrets and Rails credential keys outside
-Git. The foundation needs no Rails master key or external API key.
+The private socket directory limits local trust authentication to the OS user
+that owns it. Use the commands above instead of starting or stopping the shared
+PostgreSQL service. The dedicated `training_engine` database role is a
+non-superuser with permission to create `training_engine_development` and
+`training_engine_test`.
 
 ### Prepare, start, and stop Rails
 
-From `apps/training-engine/`, with PostgreSQL running:
+From `apps/training-engine/`, set the connection in each Rails shell (including
+shells that run tests). These settings target the dedicated PostgreSQL cluster
+instead of libpq's system defaults:
+
+```sh
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE
+export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
+```
+
+With PostgreSQL running, prepare the databases at first setup and after
+schema changes:
 
 ```sh
 bin/rails db:prepare
 RAILS_ENV=test bin/rails db:prepare
+```
+
+To start or restart Rails, run:
+
+```sh
 bin/dev
 ```
 
@@ -104,8 +120,32 @@ Press **Ctrl+C** in the Rails terminal to stop the server. To stop the dedicated
 database cluster, run:
 
 ```sh
-pg_ctl -D "$HOME/.local/share/trainiq-pg18/data" stop
+"$pg_bin/pg_ctl" -D "$pg_root/data" -m fast -w stop
 ```
+
+### Environment and alternate connections
+
+Rails reads the exported connection settings through libpq. No Rails `.env`
+file, master key, or external API key is needed locally. `bin/dev` defaults
+to `127.0.0.1:3001` (`BINDING` and `PORT`); keep the development API on loopback.
+
+For an alternate PostgreSQL 18 connection via libpq, first run
+`unset DATABASE_URL PRIMARY_DATABASE_URL`: development gives either URL
+precedence over libpq settings, so an inherited URL can redirect `db:prepare`.
+Then set `PGHOST` (or `PGHOSTADDR` or `PGSERVICE`) and the matching libpq
+settings, such as `PGPORT`, `PGUSER`, `PGSERVICEFILE`, or `PGPASSFILE`.
+`PGPASSWORD` is also supported by libpq; keep it out of Git. Test always
+selects `training_engine_test` independent of inherited URLs and uses libpq
+settings to select the server, as CI does.
+
+For a deployment, explicitly configure the production database through a
+connection URL or libpq settings and `TRAINING_ENGINE_DATABASE_PASSWORD`.
+Provision `SECRET_KEY_BASE` or configure the Rails credentials key
+(`RAILS_MASTER_KEY`) as appropriate for that deployment. Production expects
+a TLS-terminating reverse proxy. Optional server settings include
+`RAILS_MAX_THREADS`, `PIDFILE`, `WEB_CONCURRENCY`, and `RAILS_LOG_LEVEL`.
+`RAILS_ENV` selects the environment for Rails commands. The binstubs select
+this app's Gemfile unless `BUNDLE_GEMFILE` is already set.
 
 ## Training Philosophy API
 

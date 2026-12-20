@@ -2,12 +2,14 @@
 
 TrainIQ is a monorepo with three apps:
 
-- `apps/web` — TanStack Start and TanStack Router, built with Vite and run on Node.js.
-- `apps/mobile` — React Native Community CLI, no Expo.
+- `apps/web` — TanStack Start and TanStack Router, built with Vite, run on Node.js,
+  with Mantine for Web UI.
+- `apps/mobile` — React Native Community CLI.
 - `apps/training-engine` — standalone Ruby on Rails API backed by PostgreSQL.
 
-Web and Mobile share translations. Create another shared package only when
-real duplication between Web and Mobile exists.
+Web and Mobile share translations and Electric Endurance design tokens.
+Create another shared package only when real duplication between Web and
+Mobile exists.
 
 ## Core rule
 
@@ -64,6 +66,9 @@ boundaries over speculative flexibility.
 - Do not commit, push, create tags, or rewrite Git history unless explicitly requested in the current turn.
 - Never commit secrets. The only `.env*` files allowed in Git are non-secret
   `.env.example` templates.
+- Keep environment-specific settings explicit and credentials server-side.
+  See the [local setup](README.md#local-development) for the synthetic Web
+  configuration and the standalone PostgreSQL cluster.
 
 ## Application architecture
 
@@ -78,8 +83,9 @@ primarily need to understand TrainIQ, not an internal framework built around it.
 - Keep API and domain data locale-neutral. Localize only in the presentation
   layer, using an explicit locale.
 - The Training Engine owns training domain data, invariants, lifecycle, and
-  persistence. The Node.js application will access it through REST JSON.
-  Recommendation and optimization logic belongs in the application layer.
+  persistence. The Node.js application accesses it through REST JSON and
+  handles the server-side Intervals.icu integration. Recommendation and
+  optimization logic belongs in the application layer.
 
 ## Code style
 
@@ -110,6 +116,20 @@ Prefer idiomatic, readable TypeScript over cleverness.
 - When fixing a bug, add a regression test that would have caught it.
 - Don't weaken assertions to make a test pass.
 - Mock only external boundaries (HTTP, native modules), not internal code.
+
+## Proportional Verification
+
+Match verification to the scope and risk of the change. Start with the smallest
+check that exercises what changed, and expand coverage when the change can
+affect other callers or apps.
+
+- For prose-only changes, review the diff for accuracy and consistency. Check
+  affected links or command references where relevant. Skip application tests.
+- For a change confined to one app, run the relevant tests and checks for that
+  app. For changes to shared code or service contracts, also verify affected
+  consumers. Use broader suites for cross-cutting changes or when narrower
+  checks cannot cover the risk.
+- Report what was verified and any relevant checks that could not be run.
 
 ## General principle
 

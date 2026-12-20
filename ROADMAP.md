@@ -1,11 +1,10 @@
 # TrainIQ V1 roadmap
 
-The [current implementation](README.md#current-status-and-stack) provides a
-read-only Intervals.icu overview on Web and Mobile and a standalone Rails
-Training Engine foundation. The V1 objective is manual, athlete-driven weekly
-planning. Athletes build and adjust their own week.
+The V1 objective is manual, athlete-driven weekly planning. Athletes build and
+adjust their own week. See the [README](README.md#whats-working) for the current
+product.
 
-Checked milestones are implemented and verified. Unchecked milestones are open;
+Checked milestones are implemented. Unchecked milestones are open;
 items marked **Explore** are evaluations rather than implementation commitments.
 
 ## Product direction
@@ -26,7 +25,8 @@ require separate layers in the code.
 - [x] Internationalize Mobile in English, French, and Spanish, with device
   language detection, regional formatting, and shared catalogues.
 - [x] Handle canceled incoming Web requests separately from application errors.
-- [ ] Add a language switcher and store the preference locally.
+- [x] Add language selection: Web stores the preference in a cookie and Mobile
+  uses device-local storage.
 - [ ] **Explore:** Evaluate Vitest compatibility with React Native against the
   existing Jest setup, including native module mocks.
 - [ ] Add persistent SSR and hydration regression tests, including isolation
@@ -37,15 +37,17 @@ require separate layers in the code.
 
 ## 2. Design & UI
 
-- [ ] Develop a TrainIQ visual identity inspired by Tour de Zwift 2025.
-- [ ] Refresh the [Web](docs/design/web-concept.png) and
-  [Mobile](docs/design/mobile-concept.png) mockups.
-- [ ] Apply the visual theme on both platforms while keeping each interface
-  focused on its own use cases.
-- [ ] Add Mobile navigation: **Today**, **My Week**, and **My Profile**.
+- [x] Establish [Electric Endurance](README.md#design-electric-endurance) and
+  apply shared design tokens on both platforms. Use Mantine for Web and
+  platform-native React Native components for Mobile.
+- [x] Establish [Web](docs/design/web-concept.png) and
+  [Mobile](docs/design/mobile-concept.png) concepts as design references.
+- [x] Add Mobile navigation: **Today**, **My Week**, and **My Profile**.
 - [ ] Build the Mobile **Today** screen around the planned session and the
   athlete's next decision.
-- [ ] Build the Web dashboard and navigation for training setup and planning.
+- [x] Build the Web dashboard and the navigation shell for training setup and
+  planning.
+- [ ] Build the Web planning screens behind that navigation.
 
 ## 3. Native Mobile Development
 
@@ -64,7 +66,10 @@ require separate layers in the code.
   own checks.
 - [ ] Add the Rails domain data, lifecycle rules, and persistence needed for
   manual weekly planning.
-- [ ] Capture the athlete's training philosophy, goals, and target events.
+- [x] Capture weekly active days, cardio sessions, and strength sessions in Web
+  Settings, backed by the development/test Training Philosophy API.
+- [ ] Capture the remaining training philosophy, including goals and target
+  events.
 - [ ] Define seasonal routines and reference weeks.
 - [ ] Let athletes create and edit a weekly plan manually, using their routine,
   recent activity, and recovery as context.
@@ -78,10 +83,9 @@ require separate layers in the code.
 - [ ] Publish confirmed planned workouts to Intervals.icu and reconcile them
   with recorded activity, including when the Mobile app is closed.
 
-Intervals.icu remains the source of truth for recorded activities and the
-published calendar. The Training Engine owns TrainIQ's training domain data,
-business invariants, lifecycle management, and persistence. Synchronization
-belongs in the Node.js application layer and must:
+For planned synchronization, Intervals.icu is the source of truth for
+recorded activities and the published calendar. Synchronization belongs in
+the Node.js application layer and must:
 
 - Modify only TrainIQ-owned workouts with athlete authorization. Preserve
   manually created workouts and never delete a completed activity.
@@ -142,26 +146,38 @@ Local agent and skill configurations remain optional. Follow the
 - Push notifications.
 - Offline support.
 
-## Proposed target architecture
+## Open scope decisions
 
-Solid arrows show the current data flow, including the engine's own database.
-Dashed arrows show future integrations.
+- **First manual-planning release:** The roadmap groups readiness, weather,
+  native haptics, health integrations, OAuth, and background publication with
+  V1. Decide which are release requirements and which can follow the manual
+  planning slice. None is required for the current training-targets feature.
+- **Portfolio demo and production:** The roadmap lists a sample-data demo
+  alongside a production release gated on access controls. Decide whether the
+  demo is an isolated sample experience or part of that release. The current
+  unauthenticated app is restricted to trusted local development.
+
+## Architecture
+
+Solid arrows are implemented. Dashed arrows represent future integrations.
 
 ```mermaid
 flowchart LR
-    Web["Web · React and TanStack Router"] --> App["TanStack Start · Node.js and TypeScript"]
+    Web["Web · React, TanStack Router, Mantine"] --> App["TanStack Start · Node.js and TypeScript"]
     Mobile["Mobile · React Native Community CLI"] -->|JSON API| App
     App -->|Server-side reads validated with Zod| Intervals["Intervals.icu"]
-    App -.->|Server-to-server REST JSON| Rails["Rails · Training Engine"]
+    App -->|Server-to-server REST JSON · development and test| Rails["Rails · Training Engine"]
     Rails -->|Owns schema and data| DB["PostgreSQL"]
-    App -.-> AI["Future recommendations · TanStack AI"]
+    App -.->|Planned authorized sync| Intervals
+    App -.-> AI["Future recommendations · TanStack AI where useful"]
 ```
 
 | Area | Current approach or open decision |
 | --- | --- |
 | Server state | Mobile uses TanStack Query. Evaluate it for Web if client-side server state needs it. |
-| API contracts | Node will call the Training Engine over locale-neutral REST JSON. The contract is the boundary for replacing the engine. |
+| API contracts | Node calls the Training Engine over locale-neutral REST JSON. This contract is the engine boundary. |
+| Intervals.icu | Node reads and validates external responses. The Mobile API returns normalized overview data; restricted activities keep their dates, with `detailsRestricted: true` and null detail fields. The key stays in Node. |
 | Persistence | Rails owns the Training Engine database and migrations. Node has no direct access to that database. |
 | Training rules | Rails validates invariants and lifecycle transitions. It does not recommend, score, or optimize workouts or schedules. |
 | AI integration | Future recommendations live in the Node.js application layer, with TanStack AI where useful. |
-| Quality | Vitest and Jest cover Web and Mobile. The Rails job runs Minitest, lint, type checking, and security checks. |
+| Access | No TrainIQ authentication or ownership checks exist yet. Training Philosophy routes are limited to Rails development and test; anyone who can reach them can use the shared synthetic athlete UUID. Keep the servers private. |

@@ -1,5 +1,8 @@
 # Original vision (archived)
 
+This records the original prototype and why it was reset. See the
+[current architecture](../../ROADMAP.md#architecture) for the rebuilt project.
+
 ## Initial product vision
 
 TrainIQ was meant to be a planning companion for
