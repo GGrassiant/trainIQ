@@ -16,8 +16,9 @@ Mobile exists.
 Add complexity only when an existing, concrete problem requires it.
 
 The product is rebuilt one vertical slice at a time. Don't design for
-hypothetical future requirements: no anticipated layers, packages, API
-contracts, providers or feature folders. An abstraction has to earn its place.
+hypothetical future requirements: avoid speculative layers, packages, API
+contracts, providers, and feature folders. Formalize existing service contracts
+when that makes a boundary clearer. An abstraction has to earn its place.
 
 ## Product Philosophy
 
@@ -119,17 +120,23 @@ Prefer idiomatic, readable TypeScript over cleverness.
 
 ## Proportional Verification
 
-Match verification to the scope and risk of the change. Start with the smallest
-check that exercises what changed, and expand coverage when the change can
-affect other callers or apps.
+Match verification to the scope, complexity, and risk of the change. Start with
+the smallest check that exercises what changed, then expand coverage as needed
+to protect correctness, security, and data integrity.
 
 - For prose-only changes, review the diff for accuracy and consistency. Check
   affected links or command references where relevant. Skip application tests.
 - For a change confined to one app, run the relevant tests and checks for that
   app. For changes to shared code or service contracts, also verify affected
-  consumers. Use broader suites for cross-cutting changes or when narrower
-  checks cannot cover the risk.
-- Report what was verified and any relevant checks that could not be run.
+  consumers. Rely on CI for comprehensive standard regression checks. Run
+  broader checks locally when focused checks cannot give enough confidence.
+- Avoid unrelated repository-wide audits. Inspect relevant files and keep
+  command output focused on the result and any failure details.
+- Reuse successful results unless subsequent changes invalidate them.
+  Investigate failures before rerunning a command, and rerun only when there
+  is a clear reason.
+- Report the checks performed, any checks deferred to CI, and remaining
+  verification limitations.
 
 ## General principle
 

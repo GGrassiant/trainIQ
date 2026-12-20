@@ -1,7 +1,7 @@
 # TrainIQ mobile
 
 React Native Community CLI app. Install JS dependencies from the
-[root setup](../../README.md#local-development) first. The development app
+[first-time setup](../../README.md#first-time-setup) first. The development app
 calls the Web API on `http://localhost:3000`; start Web if verifying the
 training overview. The app needs no environment file or credentials. See
 [Web configuration](../../README.md#web-configuration) for live data.
@@ -33,25 +33,13 @@ Android device with USB debugging enabled.
 
 ## Run
 
-From the repository root, start Metro in its own terminal on port `8081`:
+Follow [daily startup](../../README.md#daily-startup) for Metro and the native
+app. Android reverse forwarding lets the device reach Metro and Web via
+`localhost` while the servers stay on loopback. If multiple devices are
+connected, use `adb devices` to find the serial, run both forwarding commands as
+`adb -s <serial> reverse …`, and select that same device with
+`pnpm --filter mobile android --no-packager --list-devices`.
 
-```sh
-pnpm --filter mobile start
-```
-
-From a second terminal at the root, run `pnpm --filter mobile ios` for the
-iOS simulator. For Android:
-
-```sh
-adb devices
-adb reverse tcp:8081 tcp:8081
-adb reverse tcp:3000 tcp:3000
-pnpm --filter mobile android
-```
-
-Reverse forwarding lets Android reach Metro and Web using device-local
-`localhost` while Web stays on loopback. If multiple devices are connected,
-target one with `adb -s <serial> reverse …` and select the same device for the
-app (`pnpm --filter mobile android --list-devices`). Press Ctrl+C in the
-Metro terminal to stop it. Use the [workspace checks](../../README.md#checks)
-for Jest, lint, formatting, and type checking.
+See [daily shutdown](../../README.md#daily-shutdown) and the
+[workspace checks](../../README.md#verification) for Jest, lint, formatting,
+and type checking.
