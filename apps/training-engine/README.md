@@ -32,6 +32,124 @@ If it is missing, run `gem install bundler -v 4.0.20` with the Engine's Ruby.
 
 ### PostgreSQL
 
+Docker is the recommended local PostgreSQL setup. Rails and the other apps
+still run on the host. Install and start a current Docker Engine with the
+Compose plugin (or Docker Desktop), then follow these steps from the repository
+root. Docker Engine 28 or later avoids a
+[localhost publishing issue](https://docs.docker.com/engine/network/port-publishing/)
+in older releases.
+
+1. Create the root `.env` file if needed and restrict access before entering
+   the password. This preserves any existing entries:
+
+   ```sh
+   (umask 077; touch .env; chmod 600 .env)
+   ```
+
+   Open `.env` in a local editor and add the following line, replacing the
+   placeholder with a unique, locally chosen password containing only letters
+   and digits:
+
+   ```dotenv
+   TRAINIQ_POSTGRES_PASSWORD=replace_with_your_own_password
+   ```
+
+   This is the PostgreSQL `postgres` superuser password, not the application
+   password. The root `.env` is ignored by Git; never commit or share it. The
+   image uses this value only when initializing an empty data volume.
+
+2. Start PostgreSQL and wait for its health check:
+
+   ```sh
+   docker compose up -d --wait
+   ```
+
+   Check its status with `docker compose ps` and inspect startup errors with
+   `docker compose logs postgres`. The health check verifies that PostgreSQL
+   accepts connections; it does not verify application credentials or schema.
+
+3. Create the application role once in the new Docker cluster. Start an
+   interactive session:
+
+   ```sh
+   docker compose exec postgres psql -U postgres -d postgres
+   ```
+
+   At the `psql` prompt, run:
+
+   ```sql
+   CREATE ROLE training_engine WITH LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOREPLICATION;
+   \password training_engine
+   ```
+
+   Enter a separate, locally chosen application password at the prompts, then
+   exit with `\q`. `CREATEDB` lets Rails create its development and test
+   databases; the application role is not a superuser. For the simple password
+   file instructions below, choose a password containing only letters and
+   digits.
+
+4. Configure libpq on the host. Create `~/.pgpass` if needed and restrict access,
+   preserving any existing entries:
+
+   ```sh
+   touch "$HOME/.pgpass"
+   chmod 600 "$HOME/.pgpass"
+   ```
+
+   Open `~/.pgpass` in a local editor and add this line, replacing the
+   placeholder with the application password entered above:
+
+   ```text
+   127.0.0.1:5433:*:training_engine:replace_with_your_application_password
+   ```
+
+   The database wildcard covers both application databases and the
+   administrative `postgres` database Rails connects to when creating them.
+   Entries for only the development and test databases are not sufficient for
+   first-time preparation.
+
+   Put it before any existing entry that could match this connection, including
+   database-specific entries: libpq uses the first matching line. Alternatively,
+   update stale entries for this Docker connection. Preserve unrelated entries
+   and do not commit this file. For passwords containing `:` or `\`, escape each
+   such character with a backslash; see the
+   [PostgreSQL password file documentation](https://www.postgresql.org/docs/18/libpq-pgpass.html).
+   Each Rails shell uses this file by default after the connection exports
+   below are set.
+
+5. Continue with [preparing the Rails databases](#prepare-rails-databases).
+
+The Docker volume is separate from any native PostgreSQL installation and
+persists across `docker compose down` and container recreation. **Do not run
+`docker compose down -v` unless you intend to delete the Docker databases**:
+it removes the named volume. Back up any data you need first.
+
+The database is published on `127.0.0.1:5433` only. Keep development on a
+trusted machine: local users, Docker administrators, and containers with
+network access may still be able to reach it. Docker container configuration
+can expose the superuser password to users with Docker access. Changing the
+root `.env` later does not change the password in an initialized cluster;
+change PostgreSQL role passwords explicitly and update the corresponding local
+credential files.
+
+#### Switching from native PostgreSQL
+
+The existing native cluster uses a private Unix socket and can coexist with the
+Docker TCP listener. If another process already listens on `127.0.0.1:5433`,
+resolve the port conflict deliberately before starting Docker; do not stop an
+unrelated service. Docker starts with empty databases and does not import,
+modify, or synchronize native data. Leave the native cluster and its files in
+place; moving data requires a separate, deliberate backup and restore.
+
+Select Docker or native PostgreSQL using the connection settings in each Rails
+shell. To switch back to native, use the socket settings in the
+[native guide](#native-postgresql); the `127.0.0.1` password-file entry does
+not match that socket connection.
+
+### Native PostgreSQL
+
+As an alternative to Docker, keep or create a dedicated native cluster:
+
 Install [PostgreSQL 18](https://www.postgresql.org/download/) alongside any
 existing PostgreSQL installation. On macOS with Homebrew, use
 `brew install postgresql@18`. Use the versioned tools and the dedicated
@@ -86,16 +204,33 @@ PostgreSQL service. The dedicated `training_engine` database role is a
 non-superuser with permission to create `training_engine_development` and
 `training_engine_test`.
 
-### Prepare Rails databases
-
-From `apps/training-engine/`, set the connection in each Rails shell (including
-shells that run tests). These settings target the dedicated PostgreSQL cluster
-instead of libpq's system defaults:
+For each Rails shell, including test shells, select the native socket:
 
 ```sh
-unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE BUNDLE_GEMFILE
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE PGPASSWORD PGPASSFILE BUNDLE_GEMFILE
 export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
 ```
+
+For native daily startup, use the `pg_ctl` start command above; after stopping
+Rails, stop only this dedicated cluster:
+
+```sh
+"$pg_bin/pg_ctl" -D "$pg_root/data" -m fast -w stop
+```
+
+### Prepare Rails databases
+
+For Docker, from `apps/training-engine/`, set the connection in each Rails shell
+(including shells that run tests). These settings select Docker and the
+`~/.pgpass` entry rather than inherited libpq or Rails connection overrides:
+
+```sh
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE PGPASSWORD PGPASSFILE BUNDLE_GEMFILE
+export PGHOST=127.0.0.1 PGPORT=5433 PGUSER=training_engine
+```
+
+For the native option, use the connection exports in the
+[native guide](#native-postgresql) instead.
 
 Run `bundle install` from `apps/training-engine/` at first setup and when this
 app's gem dependencies change. With PostgreSQL running, prepare the databases
@@ -106,7 +241,7 @@ RAILS_ENV=development bin/rails db:prepare
 RAILS_ENV=test bin/rails db:prepare
 ```
 
-For regular use, follow [daily startup](../../README.md#daily-startup) and
+For regular Docker use, follow [daily startup](../../README.md#daily-startup) and
 [daily shutdown](../../README.md#daily-shutdown). After starting Rails,
 `curl --fail --include http://127.0.0.1:3001/up` checks liveness; `db:prepare`
 verifies the database setup separately.

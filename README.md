@@ -60,9 +60,11 @@ Already set up? Skip to [daily startup](#daily-startup).
 
 3. **Set up Rails tooling.** Install Ruby `4.0.10` and Bundler `4.0.20`
    using the [Training Engine's Ruby guide](apps/training-engine/README.md#ruby-and-bundler).
-4. **Set up PostgreSQL 18.** Follow the [dedicated cluster guide](apps/training-engine/README.md#postgresql)
-   to install PostgreSQL, initialize and start TrainIQ's private cluster on
-   port `5433`, and create the `training_engine` role.
+4. **Set up PostgreSQL 18.** Install and start Docker Engine with Compose, then
+   follow the [PostgreSQL guide](apps/training-engine/README.md#postgresql) to
+   configure credentials, start the database, and create the `training_engine`
+   role. A [native PostgreSQL option](apps/training-engine/README.md#native-postgresql)
+   remains available.
 5. **Install Rails dependencies and prepare both databases.** From
    `apps/training-engine/`, run `bundle install`, then follow the
    [database preparation steps](apps/training-engine/README.md#prepare-rails-databases)
@@ -90,26 +92,24 @@ Web after changing it.
 
 Start PostgreSQL, Rails, and Web for training targets. Web alone can serve
 language settings and, with a configured key, the live Intervals.icu
-dashboard. Skip Terminal 1 if the dedicated cluster is already running.
+dashboard. Skip Terminal 1 if PostgreSQL is already running.
 Terminals 4 and 5 are only needed for Mobile development.
+For native PostgreSQL, use the [native startup and connection settings](apps/training-engine/README.md#native-postgresql)
+instead of the Docker commands below.
 
 | Service | Local address | Port |
 | --- | --- | --- |
-| PostgreSQL 18 | Private Unix socket in `$HOME/.local/share/trainiq-pg18` (no TCP) | `5433` |
+| PostgreSQL 18 | `127.0.0.1` (Docker) | `5433` |
 | Training Engine | `http://127.0.0.1:3001` | `3001` |
 | Web and Mobile API | `http://127.0.0.1:3000` | `3000` |
 | Metro (optional) | `http://127.0.0.1:8081` | `8081` |
 
 #### Terminal 1: PostgreSQL
 
-Run from any directory. This is a **macOS/Homebrew** example; on other setups,
-use the PostgreSQL 18 `pg_ctl` on your `PATH` in place of `"$pg_bin/pg_ctl"`.
+With Docker running, from the repository root:
 
 ```sh
-pg_bin="$(brew --prefix postgresql@18)/bin"
-pg_root="$HOME/.local/share/trainiq-pg18"
-"$pg_bin/pg_ctl" -D "$pg_root/data" -l "$pg_root/server.log" \
-  -o "-c listen_addresses='' -p 5433 -k '$pg_root'" -w start
+docker compose up -d --wait
 ```
 
 #### Terminal 2: Training Engine
@@ -118,8 +118,8 @@ From the repository root:
 
 ```sh
 cd apps/training-engine
-unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE BUNDLE_GEMFILE
-export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE PGPASSWORD PGPASSFILE BUNDLE_GEMFILE
+export PGHOST=127.0.0.1 PGPORT=5433 PGUSER=training_engine
 RAILS_ENV=development BINDING=127.0.0.1 PORT=3001 bin/dev
 ```
 
@@ -169,13 +169,11 @@ These commands assume one connected Android target. See the
 ### Daily shutdown
 
 Press **Ctrl+C** in the Web, Rails, and Metro terminals. Close the native app or
-emulator if you are done with Mobile. After Rails has stopped, stop only the
-TrainIQ PostgreSQL cluster. Run from any directory (**macOS/Homebrew** example;
-on other setups use the PostgreSQL 18 `pg_ctl` on your `PATH`):
+emulator if you are done with Mobile. After Rails has stopped, from the
+repository root stop the Docker database:
 
 ```sh
-"$(brew --prefix postgresql@18)/bin/pg_ctl" \
-  -D "$HOME/.local/share/trainiq-pg18/data" -m fast -w stop
+docker compose down
 ```
 
 ### Maintenance
@@ -184,6 +182,10 @@ on other setups use the PostgreSQL 18 `pg_ctl` on your `PATH`):
   or lockfile changes.
 - Run `bundle install` in `apps/training-engine/` or `apps/mobile/` when that
   app's Gemfile or lockfile changes. Keep the two bundles separate.
+- Use `docker compose ps` or `docker compose logs postgres` from the root to
+  inspect PostgreSQL. `docker compose down` preserves its named volume; see the
+  [database guide](apps/training-engine/README.md#postgresql) for credentials,
+  storage, and the native alternative.
 - Run `bundle exec pod install` from `apps/mobile/ios/` after iOS native
   dependencies change, including React Native dependencies that add or change pods.
 - With PostgreSQL running and the [Rails connection exports](apps/training-engine/README.md#prepare-rails-databases)
