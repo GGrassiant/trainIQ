@@ -38,30 +38,40 @@ The [shared tokens](packages/design-tokens/src/index.ts) define brand colors,
 light and dark palettes, spacing, type sizes, and radii. Mobile consumes numeric
 tokens through [`theme.ts`](apps/mobile/theme.ts); Web uses generated CSS
 variables with `rem` sizing and maps them into its [Mantine theme](apps/web/src/theme.ts).
-Typography and responsive layout decisions stay in each app. After editing
-tokens, run `pnpm --filter web tokens:generate` and include the generated CSS.
+Typography and responsive layout decisions stay in each app.
 
 ## Local development
 
-Use Node.js 22 (≥ 22.22), 24 (≥ 24.3), or ≥ 26, and pnpm `10.34.6`. If Corepack
-is installed, run `corepack enable` to use the pinned pnpm version. Otherwise
-install that version of pnpm directly or install Corepack separately first.
+### First-time setup
 
-From the repository root:
+Already set up? Skip to [daily startup](#daily-startup).
 
-```sh
-pnpm install --frozen-lockfile
-cp -n apps/web/.env.example apps/web/.env.local
-pnpm --filter web dev
-```
+1. **Install the tools.** Use Node.js 22 (22.22+), 24 (24.3+), or 26+, and
+   pnpm `10.34.6`. Use `corepack enable` if Corepack is installed, or install
+   the pinned pnpm version directly.
+2. **Install JavaScript dependencies and configure Web.** From the cloned
+   repository root, run the commands below. `cp -n` preserves an existing
+   `.env.local`.
 
-The copy is a one-time setup and preserves an existing `.env.local`. To read
-and save training targets, start [PostgreSQL and Rails](apps/training-engine/README.md#local-setup)
-and open [Web Settings](http://127.0.0.1:3000/settings). Language settings
-work without Rails. See the [Mobile guide](apps/mobile/README.md) for native
-prerequisites, Metro, and simulator or device commands.
+   ```sh
+   pnpm install --frozen-lockfile
+   cp -n apps/web/.env.example apps/web/.env.local
+   ```
 
-### Web configuration
+3. **Set up Rails tooling.** Install Ruby `4.0.10` and Bundler `4.0.20`
+   using the [Training Engine's Ruby guide](apps/training-engine/README.md#ruby-and-bundler).
+4. **Set up PostgreSQL 18.** Follow the [dedicated cluster guide](apps/training-engine/README.md#postgresql)
+   to install PostgreSQL, initialize and start TrainIQ's private cluster on
+   port `5433`, and create the `training_engine` role.
+5. **Install Rails dependencies and prepare both databases.** From
+   `apps/training-engine/`, run `bundle install`, then follow the
+   [database preparation steps](apps/training-engine/README.md#prepare-rails-databases)
+   with PostgreSQL running.
+6. **Optional: set up Mobile.** Follow the [Mobile guide](apps/mobile/README.md)
+   for Xcode and Bundler-pinned CocoaPods on iOS, or Android Studio, JDK 17,
+   and the pinned SDK tools on Android.
+
+#### Web configuration
 
 The ignored `apps/web/.env.local` keeps configuration on the server. Restart
 Web after changing it.
@@ -76,20 +86,120 @@ Web after changing it.
   error and `GET /api/training-overview` returns `500`. Settings, Rails, and
   automated tests still work without a personal account.
 
-For a local production-build preview, stop Vite, then run:
+### Daily startup
+
+Start PostgreSQL, Rails, and Web for training targets. Web alone can serve
+language settings and, with a configured key, the live Intervals.icu
+dashboard. Skip Terminal 1 if the dedicated cluster is already running.
+Terminals 4 and 5 are only needed for Mobile development.
+
+| Service | Local address | Port |
+| --- | --- | --- |
+| PostgreSQL 18 | Private Unix socket in `$HOME/.local/share/trainiq-pg18` (no TCP) | `5433` |
+| Training Engine | `http://127.0.0.1:3001` | `3001` |
+| Web and Mobile API | `http://127.0.0.1:3000` | `3000` |
+| Metro (optional) | `http://127.0.0.1:8081` | `8081` |
+
+#### Terminal 1: PostgreSQL
+
+Run from any directory. This is a **macOS/Homebrew** example; on other setups,
+use the PostgreSQL 18 `pg_ctl` on your `PATH` in place of `"$pg_bin/pg_ctl"`.
 
 ```sh
-pnpm --filter web build
-pnpm --filter web start
+pg_bin="$(brew --prefix postgresql@18)/bin"
+pg_root="$HOME/.local/share/trainiq-pg18"
+"$pg_bin/pg_ctl" -D "$pg_root/data" -l "$pg_root/server.log" \
+  -o "-c listen_addresses='' -p 5433 -k '$pg_root'" -w start
 ```
 
-`start` runs Nitro on `127.0.0.1:3000` and uses the same `.env.local`. For
-deployment, supply environment values explicitly when invoking
-`.output/server/index.mjs` from `apps/web`; `NITRO_HOST` and `NITRO_PORT`
-configure the listener. The Rails philosophy routes exist only in development
-and test.
+#### Terminal 2: Training Engine
 
-### Checks
+From the repository root:
+
+```sh
+cd apps/training-engine
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE BUNDLE_GEMFILE
+export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
+RAILS_ENV=development BINDING=127.0.0.1 PORT=3001 bin/dev
+```
+
+#### Terminal 3: Web
+
+From the repository root:
+
+```sh
+pnpm --filter web dev
+```
+
+Open [Web Settings](http://127.0.0.1:3000/settings) to read or save training targets.
+
+#### Terminal 4: Metro (optional)
+
+From the repository root:
+
+```sh
+pnpm --filter mobile start --host 127.0.0.1 --port 8081
+```
+
+#### Terminal 5: iOS or Android (optional)
+
+From the repository root, start iOS in the simulator:
+
+```sh
+pnpm --filter mobile ios --no-packager
+```
+
+For Android, start an emulator or connect a USB-debugging device, then run
+from the repository root. This **macOS** example assumes the default SDK
+location and an installed JDK 17. On other setups, use your own SDK and JDK 17
+paths for the two exports, as described in the [Android setup](apps/mobile/README.md#android).
+
+```sh
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:3000 tcp:3000
+pnpm --filter mobile android --no-packager
+```
+
+These commands assume one connected Android target. See the
+[Mobile run guide](apps/mobile/README.md#run) for device selection.
+
+### Daily shutdown
+
+Press **Ctrl+C** in the Web, Rails, and Metro terminals. Close the native app or
+emulator if you are done with Mobile. After Rails has stopped, stop only the
+TrainIQ PostgreSQL cluster. Run from any directory (**macOS/Homebrew** example;
+on other setups use the PostgreSQL 18 `pg_ctl` on your `PATH`):
+
+```sh
+"$(brew --prefix postgresql@18)/bin/pg_ctl" \
+  -D "$HOME/.local/share/trainiq-pg18/data" -m fast -w stop
+```
+
+### Maintenance
+
+- Run `pnpm install --frozen-lockfile` from the root after JavaScript dependency
+  or lockfile changes.
+- Run `bundle install` in `apps/training-engine/` or `apps/mobile/` when that
+  app's Gemfile or lockfile changes. Keep the two bundles separate.
+- Run `bundle exec pod install` from `apps/mobile/ios/` after iOS native
+  dependencies change, including React Native dependencies that add or change pods.
+- With PostgreSQL running and the [Rails connection exports](apps/training-engine/README.md#prepare-rails-databases)
+  set, run `RAILS_ENV=development bin/rails db:prepare` from
+  `apps/training-engine/` after schema changes. Run `RAILS_ENV=test bin/rails db:prepare`
+  if the test database is new or its schema needs updating.
+- After changing shared design tokens, run `pnpm --filter web tokens:generate`
+  from the root and include the regenerated CSS.
+- After changing Rails gems or DSL declarations that affect Sorbet signatures,
+  follow the [Tapioca regeneration commands](apps/training-engine/README.md#typing)
+  and include the updated RBI files.
+
+### Verification
+
+Choose relevant checks using [Proportional Verification](AGENTS.md#proportional-verification).
+From the repository root:
 
 ```sh
 pnpm -r run lint
@@ -105,6 +215,14 @@ git diff --exit-code -- apps/web/src/routeTree.gen.ts
 See the [Training Engine checks](apps/training-engine/README.md#checks) for
 Rails tests, lint, Sorbet, Tapioca, and security checks. [CI](.github/workflows/ci.yml)
 runs separate Web, Mobile, and Training Engine jobs.
+
+For a local production-build preview, stop Vite, then run `pnpm --filter web build`
+and `pnpm --filter web start` from the root.
+`start` runs Nitro on `127.0.0.1:3000` and uses the same `.env.local`. For
+deployment, supply environment values explicitly when invoking
+`.output/server/index.mjs` from `apps/web`; `NITRO_HOST` and `NITRO_PORT`
+configure the listener. The Rails philosophy routes exist only in development
+and test.
 
 [Engineering guidelines](AGENTS.md) · [V1 roadmap and architecture](ROADMAP.md) ·
 [Prototype archive](docs/archive/original-vision.md)

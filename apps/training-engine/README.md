@@ -23,7 +23,6 @@ From the repository root:
 cd apps/training-engine
 rbenv install -s "$(cat .ruby-version)"
 ruby --version
-bundle install
 bundle --version
 ```
 
@@ -87,41 +86,30 @@ PostgreSQL service. The dedicated `training_engine` database role is a
 non-superuser with permission to create `training_engine_development` and
 `training_engine_test`.
 
-### Prepare, start, and stop Rails
+### Prepare Rails databases
 
 From `apps/training-engine/`, set the connection in each Rails shell (including
 shells that run tests). These settings target the dedicated PostgreSQL cluster
 instead of libpq's system defaults:
 
 ```sh
-unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE
+unset DATABASE_URL PRIMARY_DATABASE_URL PGHOSTADDR PGSERVICE BUNDLE_GEMFILE
 export PGHOST="$HOME/.local/share/trainiq-pg18" PGPORT=5433 PGUSER=training_engine
 ```
 
-With PostgreSQL running, prepare the databases at first setup and after
-schema changes:
+Run `bundle install` from `apps/training-engine/` at first setup and when this
+app's gem dependencies change. With PostgreSQL running, prepare the databases
+at first setup and after schema changes:
 
 ```sh
-bin/rails db:prepare
+RAILS_ENV=development bin/rails db:prepare
 RAILS_ENV=test bin/rails db:prepare
 ```
 
-To start or restart Rails, run:
-
-```sh
-bin/dev
-```
-
-In another shell, `curl --fail --include http://127.0.0.1:3001/up` should return
-HTTP 200. `/up` checks Rails liveness; database setup is verified separately by
-`db:prepare`.
-
-Press **Ctrl+C** in the Rails terminal to stop the server. To stop the dedicated
-database cluster, run:
-
-```sh
-"$pg_bin/pg_ctl" -D "$pg_root/data" -m fast -w stop
-```
+For regular use, follow [daily startup](../../README.md#daily-startup) and
+[daily shutdown](../../README.md#daily-shutdown). After starting Rails,
+`curl --fail --include http://127.0.0.1:3001/up` checks liveness; `db:prepare`
+verifies the database setup separately.
 
 ### Environment and alternate connections
 
@@ -186,7 +174,8 @@ returns `404` with `not_found`.
 
 ## Checks
 
-From `apps/training-engine/`, with the test database prepared:
+From `apps/training-engine/`, with the [connection exports set and test
+database prepared](#prepare-rails-databases):
 
 ```sh
 bin/rails test
