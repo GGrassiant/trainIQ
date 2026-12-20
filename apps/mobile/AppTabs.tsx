@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LanguageSelector } from './LanguageSelector';
+import { TrainingPhilosophyForm } from './TrainingPhilosophyForm';
 import { palettes, spacing, typeSize } from './theme';
 import TrainingOverviewScreen from './TrainingOverviewScreen';
 
@@ -49,15 +50,20 @@ const tabTitles = {
 function TabContent({
   title,
   children,
+  keyboardShouldPersistTaps,
 }: {
   title: string;
   children: ReactNode;
+  keyboardShouldPersistTaps?: 'handled';
 }) {
   const { colors } = useTheme();
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.scene}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+      >
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: colors.text }]}
@@ -101,7 +107,11 @@ function MyProfileScreen(props: LanguageSelectorProps) {
   const { t } = useTranslation();
 
   return (
-    <TabContent title={t('navigation.myProfile')}>
+    <TabContent
+      title={t('navigation.myProfile')}
+      keyboardShouldPersistTaps="handled"
+    >
+      <TrainingPhilosophyForm />
       <LanguageSelector {...props} />
     </TabContent>
   );

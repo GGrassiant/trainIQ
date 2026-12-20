@@ -5,6 +5,9 @@ React Native Community CLI app. Install JS dependencies from the
 calls the Web API on `http://localhost:3000`; start Web if verifying the
 training overview. The app needs no environment file or credentials. See
 [Web configuration](../../README.md#web-configuration) for live data.
+My Profile's training targets also require the local Training Engine and
+PostgreSQL. The Mobile API and Rails remain restricted to trusted local
+development and use the synthetic athlete configured on Web.
 
 ## iOS
 

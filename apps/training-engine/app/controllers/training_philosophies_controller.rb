@@ -25,19 +25,21 @@ class TrainingPhilosophiesController < ApplicationController
     end
 
     targets = body.symbolize_keys
-    philosophy = TrainingPhilosophy.create_or_find_by(athlete_id: request.path_parameters[:athlete_id]) do |record|
+    philosophy = TrainingPhilosophy.find_or_create_by(athlete_id: request.path_parameters[:athlete_id]) do |record|
       record.assign_attributes(targets)
     end
 
-    unless philosophy.persisted?
+    created = philosophy.previously_new_record?
+    updated = philosophy.with_lock { philosophy.update(targets) } if philosophy.persisted? && !created
+
+    if !philosophy.persisted? || (!created && !updated)
       errors = philosophy.errors.map { |error| { code: "out_of_range", field: error.attribute.to_s } }
       return render json: { errors: errors }, status: :unprocessable_content
     end
 
-    if philosophy.previously_new_record?
+    if created
       render json: targets_json(philosophy), status: :created
     else
-      philosophy.with_lock { philosophy.update!(targets) }
       render json: targets_json(philosophy)
     end
   end

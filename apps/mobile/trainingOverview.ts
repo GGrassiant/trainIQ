@@ -1,4 +1,4 @@
-const TRAINIQ_API_URL = 'http://localhost:3000';
+export const TRAINIQ_API_URL = 'http://localhost:3000';
 
 export type TrainingState = {
   fitness: number | null;
