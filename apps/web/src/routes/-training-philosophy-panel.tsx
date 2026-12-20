@@ -1,37 +1,13 @@
 import { Button, Group, TextInput } from "@mantine/core";
+import { emptyDraft, parseDraft, previewRestDays, toDraft, type TargetField, type TrainingPhilosophy } from "@trainiq/training-philosophy";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { saveTrainingPhilosophy } from "../lib/training-philosophy.functions";
-import type { PhilosophySave, TargetField, TrainingPhilosophy, TrainingTargets } from "../lib/training-philosophy";
+import type { PhilosophySave } from "../lib/training-philosophy";
 
-type Draft = Record<TargetField, string>;
 type SaveFeedback = PhilosophySave | { status: "incomplete" };
 
 const fields: TargetField[] = ["activeDaysPerWeek", "cardioSessionsPerWeek", "strengthSessionsPerWeek"];
-const emptyDraft: Draft = { activeDaysPerWeek: "", cardioSessionsPerWeek: "", strengthSessionsPerWeek: "" };
-
-function toDraft(philosophy: TrainingPhilosophy): Draft {
-  return {
-    activeDaysPerWeek: String(philosophy.activeDaysPerWeek),
-    cardioSessionsPerWeek: String(philosophy.cardioSessionsPerWeek),
-    strengthSessionsPerWeek: String(philosophy.strengthSessionsPerWeek),
-  };
-}
-
-function parseInteger(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^-?\d+$/.test(trimmed)) return null;
-  const number = Number(trimmed);
-  return Number.isSafeInteger(number) ? number : null;
-}
-
-function parseDraft(draft: Draft): TrainingTargets | null {
-  const activeDaysPerWeek = parseInteger(draft.activeDaysPerWeek);
-  const cardioSessionsPerWeek = parseInteger(draft.cardioSessionsPerWeek);
-  const strengthSessionsPerWeek = parseInteger(draft.strengthSessionsPerWeek);
-  if (activeDaysPerWeek === null || cardioSessionsPerWeek === null || strengthSessionsPerWeek === null) return null;
-  return { activeDaysPerWeek, cardioSessionsPerWeek, strengthSessionsPerWeek };
-}
 
 export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingChange }: {
   initial: TrainingPhilosophy | null;
@@ -42,6 +18,8 @@ export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingCha
   const { t } = useTranslation();
   const [draft, setDraft] = useState(() => initial ? toDraft(initial) : emptyDraft);
   const [hasSaved, setHasSaved] = useState(initial !== null);
+  const [savedRestDays, setSavedRestDays] = useState(initial?.restDaysPerWeek ?? null);
+  const [activeDaysEdited, setActiveDaysEdited] = useState(false);
   const [feedback, setFeedback] = useState<SaveFeedback | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -60,6 +38,8 @@ export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingCha
       if (response.status === "saved") {
         setHasSaved(true);
         setDraft(toDraft(response.philosophy));
+        setSavedRestDays(response.philosophy.restDaysPerWeek);
+        setActiveDaysEdited(false);
       }
       setFeedback(response);
     } finally {
@@ -69,6 +49,7 @@ export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingCha
 
   function changeTarget(field: TargetField, value: string) {
     setDraft({ ...draft, [field]: value });
+    if (field === "activeDaysPerWeek") setActiveDaysEdited(true);
     if (feedback?.status !== "invalid") {
       setFeedback(null);
       return;
@@ -78,8 +59,7 @@ export function TrainingPhilosophyPanel({ initial, saving, disabled, onSavingCha
   }
 
   const invalidFields = feedback?.status === "invalid" ? feedback.fields : [];
-  const activeDays = parseInteger(draft.activeDaysPerWeek);
-  const restDays = activeDays !== null && activeDays >= 0 && activeDays <= 7 ? 7 - activeDays : null;
+  const restDays = activeDaysEdited ? previewRestDays(draft.activeDaysPerWeek) : savedRestDays;
 
   return (
     <form onSubmit={handleSubmit} noValidate>

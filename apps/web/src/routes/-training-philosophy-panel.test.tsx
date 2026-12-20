@@ -132,3 +132,39 @@ it("shows Rails field errors beside the affected field and retains the draft", a
     container.remove();
   }
 });
+
+it("uses the saved rest value until active days are edited, and resets it after saving", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.mocked(saveTrainingPhilosophy).mockResolvedValueOnce({
+    status: "saved",
+    philosophy: { activeDaysPerWeek: 4, cardioSessionsPerWeek: 4, strengthSessionsPerWeek: 2, restDaysPerWeek: 1 },
+  });
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(
+      <I18nextProvider i18n={createI18n("en")}>
+        <MantineProvider theme={theme}>
+          <TrainingPhilosophyPanel initial={{ activeDaysPerWeek: 5, cardioSessionsPerWeek: 3, strengthSessionsPerWeek: 2, restDaysPerWeek: 1 }} saving={false} disabled={false} onSavingChange={() => {}} />
+        </MantineProvider>
+      </I18nextProvider>,
+    ));
+    const inputs = container.querySelectorAll("input");
+    const form = container.querySelector("form");
+    if (!form) throw new Error("Missing form");
+    expect(container.querySelector("output")?.textContent).toBe("1");
+    for (const [index, expected] of [[1, "1"], [0, "3"]] as const) {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(inputs[index], "4");
+        inputs[index].dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(container.querySelector("output")?.textContent).toBe(expected);
+    }
+    await act(async () => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(container.querySelector("output")?.textContent).toBe("1");
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});

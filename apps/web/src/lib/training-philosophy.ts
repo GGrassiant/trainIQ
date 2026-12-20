@@ -1,16 +1,13 @@
 import { z } from "zod";
+import type { PhilosophyRead as CommonRead, PhilosophySave as CommonSave, TrainingTargets } from "@trainiq/training-philosophy";
+
+export type { TargetField, TrainingPhilosophy, TrainingTargets } from "@trainiq/training-philosophy";
 
 export const trainingTargetsSchema = z.strictObject({
   activeDaysPerWeek: z.number().int(),
   cardioSessionsPerWeek: z.number().int(),
   strengthSessionsPerWeek: z.number().int(),
-});
+}) satisfies z.ZodType<TrainingTargets>;
 
-export type TrainingTargets = z.infer<typeof trainingTargetsSchema>;
-export type TrainingPhilosophy = TrainingTargets & { restDaysPerWeek: number };
-export type TargetField = keyof TrainingTargets;
-export type PhilosophyRead = { status: "saved"; philosophy: TrainingPhilosophy } | { status: "unset" } | { status: "error" };
-export type PhilosophySave =
-  | { status: "saved"; philosophy: TrainingPhilosophy }
-  | { status: "invalid"; fields: TargetField[] }
-  | { status: "error" };
+export type PhilosophyRead = CommonRead | { status: "error" };
+export type PhilosophySave = CommonSave | { status: "error" };

@@ -9,7 +9,11 @@ import {
   Text,
   useColorScheme,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 import { AppTabs } from './AppTabs';
 import {
   getDeviceLanguageTag,
@@ -76,7 +80,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <SafeAreaProvider>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <SafeAreaView
             edges={['top']}
             style={[styles.container, { backgroundColor: palette.background }]}

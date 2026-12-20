@@ -10,6 +10,20 @@ class TrainingPhilosophiesTest < ActionDispatch::IntegrationTest
     @targets = { active_days_per_week: 5, cardio_sessions_per_week: 3, strength_sessions_per_week: 2 }
   end
 
+  test "replacing existing targets does not attempt an insert" do
+    put @path, params: @targets, as: :json
+    assert_response :created
+
+    statements = []
+    subscriber = ->(_name, _start, _finish, _id, payload) { statements << payload[:sql] }
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+      put @path, params: @targets.merge(active_days_per_week: 4), as: :json
+    end
+
+    assert_response :ok
+    assert_not statements.any? { |sql| sql.match?(/\AINSERT INTO "training_philosophies"/i) }
+  end
+
   test "reads and replaces one athlete's targets without changing another athlete's targets" do
     get @path
     assert_response :not_found
@@ -66,6 +80,12 @@ class TrainingPhilosophiesTest < ActionDispatch::IntegrationTest
   end
 
   test "reports out-of-range targets without replacing saved values" do
+    put @path, params: @targets.merge(active_days_per_week: 8), as: :json
+    assert_response :unprocessable_content
+    assert_equal [ { "code" => "out_of_range", "field" => "active_days_per_week" } ],
+      integration_session.response.parsed_body.fetch("errors")
+    assert_not TrainingPhilosophy.exists?(athlete_id: @athlete_id)
+
     put @path, params: @targets, as: :json
     assert_response :created
 

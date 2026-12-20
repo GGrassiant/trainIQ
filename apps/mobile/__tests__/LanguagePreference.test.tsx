@@ -1,6 +1,6 @@
 import { createAsyncStorage } from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { getLocales } from 'react-native-localize';
 import App from '../App';
 import type { TrainingOverview } from '../trainingOverview';
@@ -61,7 +61,13 @@ beforeEach(() => {
   storage.removeItem.mockReset().mockResolvedValue(undefined);
   jest
     .spyOn(globalThis, 'fetch')
-    .mockImplementation(async () => Response.json(overview));
+    .mockImplementation(async url =>
+      Response.json(
+        String(url).includes('/api/training-philosophy')
+          ? { status: 'unset' }
+          : overview,
+      ),
+    );
 });
 
 afterEach(() => {
@@ -83,6 +89,11 @@ test('switches tabs and translates them without leaving Profile or refetching To
   expect(screen.queryByText('Morning ride')).not.toBeOnTheScreen();
 
   await fireEvent.press(screen.getByLabelText('My Profile'));
+  await screen.findByLabelText('Active days per week');
+  await fireEvent.changeText(
+    screen.getByLabelText('Active days per week'),
+    '4',
+  );
   expect(
     screen.getByRole('radio', { name: 'Automatic (system)', checked: true }),
   ).toBeOnTheScreen();
@@ -102,6 +113,9 @@ test('switches tabs and translates them without leaving Profile or refetching To
   expect(screen.getByText('64 min · Charge\u00a0: 12,5')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByLabelText('Mon profil'));
+  expect(screen.getByLabelText('Jours actifs par semaine')).toHaveDisplayValue(
+    '4',
+  );
   await fireEvent.press(screen.getByRole('radio', { name: 'Español' }));
   expect(
     screen.getByRole('radio', { name: 'Español', checked: true }),
@@ -131,7 +145,13 @@ test('switches tabs and translates them without leaving Profile or refetching To
   expect(screen.getByText('11 Oct · Ride')).toBeOnTheScreen();
   expect(storage.removeItem).toHaveBeenCalledWith('languagePreference');
   expect(storage.setItem).toHaveBeenCalledTimes(3);
-  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  expect(
+    jest
+      .mocked(globalThis.fetch)
+      .mock.calls.filter(([url]) =>
+        String(url).includes('/api/training-overview'),
+      ),
+  ).toHaveLength(1);
 });
 
 test('waits for storage before rendering and restores the saved language', async () => {
@@ -235,4 +255,95 @@ test('keeps the new language on a write failure and allows retry without overlap
   expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
   await fireEvent.press(screen.getByLabelText('Aujourd’hui'));
   expect(screen.getByText('État de forme')).toBeOnTheScreen();
+});
+
+test('keeps language selection usable while a training target save fails', async () => {
+  const save = Promise.withResolvers<Response>();
+  jest.mocked(globalThis.fetch).mockImplementation(async (url, options) => {
+    if (options?.method === 'PUT') return save.promise;
+    if (String(url).includes('/api/training-philosophy')) {
+      return Response.json({ status: 'unset' });
+    }
+    return Response.json(overview);
+  });
+  await render(<App />);
+  await screen.findByText('Current training state');
+  await fireEvent.press(screen.getByLabelText('My Profile'));
+  await screen.findByLabelText('Active days per week');
+  await fireEvent.changeText(
+    screen.getByLabelText('Active days per week'),
+    '4',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Cardio sessions per week'),
+    '3',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Strength sessions per week'),
+    '2',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'Français' }));
+  expect(screen.getByLabelText('Jours actifs par semaine')).toHaveDisplayValue(
+    '4',
+  );
+  await act(async () => save.resolve(Response.json({}, { status: 503 })));
+  expect(
+    await screen.findByText(
+      'Impossible d’enregistrer vos objectifs. Réessayez.',
+    ),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Jours actifs par semaine')).toHaveDisplayValue(
+    '4',
+  );
+});
+
+test('does not announce a completed save on another tab but retains the saved result', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  const save = Promise.withResolvers<Response>();
+  const updated = {
+    status: 'saved',
+    philosophy: {
+      activeDaysPerWeek: 4,
+      restDaysPerWeek: 3,
+      cardioSessionsPerWeek: 3,
+      strengthSessionsPerWeek: 2,
+    },
+  };
+  let saved = false;
+  jest.mocked(globalThis.fetch).mockImplementation(async (url, options) => {
+    if (options?.method === 'PUT') return save.promise;
+    if (String(url).includes('/api/training-philosophy')) {
+      if (saved) return new Promise<Response>(() => {});
+      return Response.json({ status: 'unset' });
+    }
+    return Response.json(overview);
+  });
+  await render(<App />);
+  await screen.findByText('Current training state');
+  await fireEvent.press(screen.getByLabelText('My Profile'));
+  await screen.findByLabelText('Active days per week');
+  await fireEvent.changeText(
+    screen.getByLabelText('Active days per week'),
+    '4',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Cardio sessions per week'),
+    '3',
+  );
+  await fireEvent.changeText(
+    screen.getByLabelText('Strength sessions per week'),
+    '2',
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Save targets' }));
+  await fireEvent.press(screen.getByLabelText('Today'));
+  await act(async () => {
+    saved = true;
+    save.resolve(Response.json(updated));
+  });
+  expect(announce).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('My Profile'));
+  expect(await screen.findByText('Training targets saved.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Active days per week')).toHaveDisplayValue('4');
 });

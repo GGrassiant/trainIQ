@@ -16,6 +16,7 @@ import { Route as RoutinesRouteImport } from './routes/routines'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WeekRouteImport } from './routes/week'
 import { Route as ApiTrainingOverviewRouteImport } from './routes/api/training-overview'
+import { Route as ApiTrainingPhilosophyRouteImport } from './routes/api/training-philosophy'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ApiTrainingOverviewRoute = ApiTrainingOverviewRouteImport.update({
   path: '/api/training-overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTrainingPhilosophyRoute = ApiTrainingPhilosophyRouteImport.update({
+  id: '/api/training-philosophy',
+  path: '/api/training-philosophy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
+  '/api/training-philosophy': typeof ApiTrainingPhilosophyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
+  '/api/training-philosophy': typeof ApiTrainingPhilosophyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/week': typeof WeekRoute
   '/api/training-overview': typeof ApiTrainingOverviewRoute
+  '/api/training-philosophy': typeof ApiTrainingPhilosophyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/week'
     | '/api/training-overview'
+    | '/api/training-philosophy'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/week'
     | '/api/training-overview'
+    | '/api/training-philosophy'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/week'
     | '/api/training-overview'
+    | '/api/training-philosophy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   WeekRoute: typeof WeekRoute
   ApiTrainingOverviewRoute: typeof ApiTrainingOverviewRoute
+  ApiTrainingPhilosophyRoute: typeof ApiTrainingPhilosophyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrainingOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/training-philosophy': {
+      id: '/api/training-philosophy'
+      path: '/api/training-philosophy'
+      fullPath: '/api/training-philosophy'
+      preLoaderRoute: typeof ApiTrainingPhilosophyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   WeekRoute: WeekRoute,
   ApiTrainingOverviewRoute: ApiTrainingOverviewRoute,
+  ApiTrainingPhilosophyRoute: ApiTrainingPhilosophyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
