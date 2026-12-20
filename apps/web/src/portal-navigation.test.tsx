@@ -36,6 +36,14 @@ function renderPortal(router: Awaited<ReturnType<typeof loadPortal>>) {
   return new window.DOMParser().parseFromString(html, "text/html");
 }
 
+it("advertises the brand icons in the document head", async () => {
+  const document = renderPortal(await loadPortal("/week"));
+
+  expect(document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.getAttribute("href")).toBe("/favicon.svg");
+  expect(document.querySelector('link[rel="alternate icon"]')?.getAttribute("href")).toBe("/favicon.ico");
+  expect(document.querySelector('link[rel="apple-touch-icon"][sizes="180x180"]')?.getAttribute("href")).toBe("/apple-touch-icon.png");
+});
+
 it.each(routes)("renders the portal on direct access to %s", async (path, title, placeholder) => {
   const document = renderPortal(await loadPortal(path));
   const links = document.querySelectorAll("nav a");
