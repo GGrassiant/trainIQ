@@ -9,6 +9,8 @@
     "start": "NITRO_HOST=127.0.0.1 NITRO_PORT=3000 node --env-file-if-exists=.env.local .output/server/index.mjs",
     "tokens:generate": "node scripts/design-tokens.mjs",
     "tokens:check": "node scripts/design-tokens.mjs --check",
+    "openapi:generate": "openapi-typescript ../training-engine/openapi.yaml -o src/lib/training-engine.generated.d.ts",
+    "openapi:check": "pnpm run openapi:generate --check",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -44,6 +46,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "happy-dom": "21.0.4",
     "nitro": "3.0.261211-rc",
+    "openapi-typescript": "7.13.0",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.76.0",
     "vite": "8.4.4",
