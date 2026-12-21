@@ -22,8 +22,9 @@ and English, French, and Spanish translations. See the
 
 **Trusted local development only.** The Web app and its Mobile API have no
 TrainIQ access controls. Use synthetic data for work on training targets and
-keep servers on loopback. Connecting Intervals.icu is optional; keep any real
-athlete data local.
+keep servers on loopback except for the temporary
+[trusted-network iPhone setup](apps/mobile/README.md#physical-iphone-on-a-trusted-network).
+Connecting Intervals.icu is optional; keep any real athlete data local.
 
 ## Design: Electric Endurance
 
@@ -70,8 +71,8 @@ Already set up? Skip to [daily startup](#daily-startup).
    [database preparation steps](apps/training-engine/README.md#prepare-rails-databases)
    with PostgreSQL running.
 6. **Optional: set up Mobile.** Follow the [Mobile guide](apps/mobile/README.md)
-   for Xcode and Bundler-pinned CocoaPods on iOS, or Android Studio, JDK 17,
-   and the pinned SDK tools on Android.
+   for Xcode and Bundler-pinned CocoaPods on iOS, or JDK 17 and the pinned
+   Android SDK tools.
 
 #### Web configuration
 
@@ -149,6 +150,9 @@ From the repository root, start iOS in the simulator:
 pnpm --filter mobile ios --no-packager
 ```
 
+For a physical iPhone, use the separate
+[trusted-network setup](apps/mobile/README.md#physical-iphone-on-a-trusted-network).
+
 For Android, start an emulator or connect a USB-debugging device, then run
 from the repository root. This **macOS** example assumes the default SDK
 location and an installed JDK 17. On other setups, use your own SDK and JDK 17
@@ -156,7 +160,7 @@ paths for the two exports, as described in the [Android setup](apps/mobile/READM
 
 ```sh
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 adb reverse tcp:8081 tcp:8081
 adb reverse tcp:3000 tcp:3000

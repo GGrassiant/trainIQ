@@ -135,8 +135,16 @@ to protect correctness, security, and data integrity.
 - Reuse successful results unless subsequent changes invalidate them.
   Investigate failures before rerunning a command, and rerun only when there
   is a clear reason.
+- Prefer targeted tests, type checking, linting, and formatting; avoid
+  unnecessary repeated full regression suites.
+- Unless explicitly requested, do not launch simulators or emulators, run native
+  builds, install applications on devices, or perform interactive UI checks.
+  Do not repeatedly poll development servers or device readiness.
+- Leave manual functional and visual validation to the developer and provide
+  concise verification instructions when relevant.
 - Report the checks performed, any checks deferred to CI, and remaining
-  verification limitations.
+  verification limitations. Clearly distinguish completed from outstanding
+  checks and never claim an unperformed check passed.
 
 ## General principle
 

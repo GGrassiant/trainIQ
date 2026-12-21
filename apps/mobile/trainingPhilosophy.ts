@@ -1,4 +1,4 @@
-import { TRAINIQ_API_URL } from './trainingOverview';
+import { TRAINIQ_API_URL } from './apiUrl';
 import type {
   PhilosophyRead,
   PhilosophySave,

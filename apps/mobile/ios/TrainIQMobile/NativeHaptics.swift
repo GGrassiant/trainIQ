@@ -7,8 +7,9 @@ import UIKit
     DispatchQueue.main.async {
       let application = UIApplication.shared
       guard application.applicationState == .active,
-            let appDelegate = application.delegate as? AppDelegate,
-            let view = appDelegate.window?.rootViewController?.viewIfLoaded,
+            let scene = application.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
+            let sceneDelegate = scene.delegate as? SceneDelegate,
+            let view = sceneDelegate.window?.rootViewController?.viewIfLoaded,
             view.window != nil else { return }
 
       let generator: UINotificationFeedbackGenerator
