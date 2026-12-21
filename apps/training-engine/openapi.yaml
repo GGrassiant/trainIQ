@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: TrainIQ Training Engine
+  version: 1.0.0
+  description: Internal JSON API. Training Philosophy routes are available in development and test only.
+servers:
+  - url: http://127.0.0.1:3001
+    description: Local development
+paths:
+  /athletes/{athlete_id}/training_philosophy:
+    parameters:
+      - name: athlete_id
+        in: path
+        required: true
+        description: UUID-shaped TrainIQ athlete identifier.
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'
+    get:
+      operationId: readTrainingPhilosophy
+      summary: Read an athlete's training targets
+      responses:
+        '200':
+          description: Saved targets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPhilosophy'
+        '400':
+          description: Invalid athlete identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAthlete'
+        '404':
+          description: No saved targets for this athlete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+    put:
+      operationId: writeTrainingPhilosophy
+      summary: Create or replace all training targets for an athlete
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingTargets'
+            example:
+              active_days_per_week: 5
+              cardio_sessions_per_week: 3
+              strength_sessions_per_week: 2
+      responses:
+        '200':
+          description: Targets replaced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPhilosophy'
+        '201':
+          description: Targets created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPhilosophy'
+        '400':
+          description: Invalid athlete identifier, content type, or payload shape
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidAthlete'
+                  - $ref: '#/components/schemas/InvalidPayload'
+        '422':
+          description: An integer target is outside its supported range; saved targets are unchanged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutOfRange'
+components:
+  schemas:
+    TrainingTargets:
+      type: object
+      additionalProperties: false
+      required: [active_days_per_week, cardio_sessions_per_week, strength_sessions_per_week]
+      description: >-
+        All targets are required and must be JSON integers (no strings, decimal or exponent notation).
+        Shape errors return 400. Whole-number values outside the domain ranges return 422.
+      properties:
+        active_days_per_week:
+          type: integer
+          description: Accepted range is 0 to 7.
+        cardio_sessions_per_week:
+          type: integer
+          description: Accepted range is 0 to 2147483647.
+        strength_sessions_per_week:
+          type: integer
+          description: Accepted range is 0 to 2147483647.
+    TrainingPhilosophy:
+      type: object
+      additionalProperties: false
+      required: [active_days_per_week, rest_days_per_week, cardio_sessions_per_week, strength_sessions_per_week]
+      properties:
+        active_days_per_week:
+          type: integer
+          minimum: 0
+          maximum: 7
+        rest_days_per_week:
+          type: integer
+          minimum: 0
+          maximum: 7
+          description: Calculated as seven minus active days; never sent in a PUT.
+        cardio_sessions_per_week:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        strength_sessions_per_week:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    InvalidAthlete:
+      type: object
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, field]
+            properties:
+              code: { const: invalid_athlete_id }
+              field: { const: athlete_id }
+    InvalidPayload:
+      type: object
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [code]
+            properties:
+              code: { const: invalid_payload }
+    NotFound:
+      type: object
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [code]
+            properties:
+              code: { const: not_found }
+    OutOfRange:
+      type: object
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, field]
+            properties:
+              code: { const: out_of_range }
+              field:
+                type: string
+                enum: [active_days_per_week, cardio_sessions_per_week, strength_sessions_per_week]

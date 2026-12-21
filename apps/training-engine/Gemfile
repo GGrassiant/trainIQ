@@ -22,6 +22,10 @@ gem "bootsnap", require: false
 
 gem "sorbet-runtime", "0.6.13758"
 
+group :test do
+  gem "json_schemer", "2.5.0", require: false
+end
+
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
 

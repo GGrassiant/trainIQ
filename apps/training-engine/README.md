@@ -272,6 +272,10 @@ this app's Gemfile unless `BUNDLE_GEMFILE` is already set.
 
 ## Training Philosophy API
 
+[`openapi.yaml`](openapi.yaml) is the Training Engine's HTTP contract. It
+documents the Rails wire format; Web translates that format into its own
+application types for Web and Mobile. Mobile continues to call Web.
+
 These routes exist only in the Rails `development` and `test` environments.
 Use the loopback server and synthetic athlete UUIDs. The caller supplies a
 TrainIQ athlete UUID in the path; the engine stores one philosophy per UUID.
@@ -306,6 +310,27 @@ use an `errors` array with a `code` and, where applicable, a `field`. Invalid
 UUIDs (`invalid_athlete_id`) and invalid bodies (`invalid_payload`) return
 `400`; out-of-range counts (`out_of_range`) return `422`. An unset philosophy
 returns `404` with `not_found`.
+
+### Changing the contract
+
+Update `openapi.yaml` alongside the Rails implementation and its integration
+tests. The Rails tests check the OpenAPI document and validate real JSON
+responses against the operation, status, and media type in the contract.
+Keep behavioral assertions for rules such as derived rest days and rejection
+of decimal notation, which JSON Schema does not enforce.
+
+From the repository root, regenerate and check the Web declarations:
+
+```sh
+pnpm --filter web openapi:generate
+pnpm --filter web openapi:check
+```
+
+Include the generated `apps/web/src/lib/training-engine.generated.d.ts` in
+the same change. Update the Web adapter and its tests as needed; generated
+types check the wire shapes at compile time, and Zod still validates responses
+at runtime. CI checks generation drift in the Web job and response conformance
+in the Training Engine job.
 
 ## Checks
 

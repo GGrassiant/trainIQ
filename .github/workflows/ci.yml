@@ -33,6 +33,9 @@ jobs:
       - name: Check generated design tokens
         run: pnpm --filter web tokens:check
 
+      - name: Check generated Training Engine API types
+        run: pnpm --filter web openapi:check
+
       - name: Lint
         run: pnpm --filter web lint
 
