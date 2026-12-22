@@ -2,6 +2,17 @@
   "name": "trainiq",
   "private": true,
   "packageManager": "pnpm@10.34.6",
+  "scripts": {
+    "dev": "node scripts/dev.mjs dev",
+    "dev:web": "node scripts/dev.mjs web",
+    "doctor": "node scripts/dev.mjs doctor",
+    "setup": "node scripts/dev.mjs setup",
+    "ios": "node scripts/dev.mjs ios",
+    "android": "node scripts/dev.mjs android",
+    "logs": "node scripts/dev-logs.mjs",
+    "console": "node scripts/dev-console.mjs",
+    "test:dev": "node --test scripts/dev.test.mjs"
+  },
   "dependencies": {
     "react": "19.3.0"
   },

@@ -46,13 +46,8 @@ in older releases.
    (umask 077; touch .env; chmod 600 .env)
    ```
 
-   Open `.env` in a local editor and add the following line, replacing the
-   placeholder with a unique, locally chosen password containing only letters
-   and digits:
-
-   ```dotenv
-   TRAINIQ_POSTGRES_PASSWORD=replace_with_your_own_password
-   ```
+   Open `.env` in a local editor. Set `TRAINIQ_POSTGRES_PASSWORD` to a
+   unique, locally chosen password containing only letters and digits.
 
    This is the PostgreSQL `postgres` superuser password, not the application
    password. The root `.env` is ignored by Git; never commit or share it. The
@@ -117,7 +112,9 @@ in older releases.
    Each Rails shell uses this file by default after the connection exports
    below are set.
 
-5. Continue with [preparing the Rails databases](#prepare-rails-databases).
+5. From the root, run `pnpm run setup` to install the pinned bundle and prepare
+   the development and test databases, or follow the
+   [manual Rails preparation](#prepare-rails-databases).
 
 The Docker volume is separate from any native PostgreSQL installation and
 persists across `docker compose down` and container recreation. **Do not run

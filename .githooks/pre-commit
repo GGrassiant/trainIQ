@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if ! command -v betterleaks >/dev/null 2>&1; then
+  echo "Betterleaks is required for the pre-commit scan. Install it and retry." >&2
+  exit 1
+fi
+
+umask 077
+diff_file=$(mktemp "${TMPDIR:-/tmp}/trainiq-staged-diff.XXXXXX")
+trap 'rm -f "$diff_file"' EXIT HUP INT TERM
+git diff --cached --no-color --no-ext-diff --no-textconv --text --unified=0 > "$diff_file"
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+unset BETTERLEAKS_CONFIG BETTERLEAKS_CONFIG_TOML BETTERLEAKS_IGNORE_FILE BETTERLEAKS_VALIDATE BETTERLEAKS_ANALYZE BETTERLEAKS_FINGERPRINT_HMAC_KEY
+betterleaks stdin --git-diff --config "$root/.betterleaks.toml" --no-allow-signatures --validate=false --analyze=false --redact --exit-code 1 --no-banner < "$diff_file"

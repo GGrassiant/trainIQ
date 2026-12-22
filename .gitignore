@@ -5,6 +5,16 @@ dist/
 
 # Local AI tooling
 /.opencode/
+/.dev-logs/
+
+# Local signing exports
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.jks
+*.p8
+*.pem
 
 # React Native
 apps/mobile/ios/build/

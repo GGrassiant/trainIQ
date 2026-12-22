@@ -5,6 +5,12 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  if Rails.env.development? && (identity = ENV["TRAINIQ_DEV_IDENTITY"])
+    get "/__trainiq_dev", as: nil, to: ->(_env) {
+      [ 204, { "cache-control" => "no-store", "x-trainiq-dev-identity" => identity }, [] ]
+    }
+  end
+
   if Rails.env.development? || Rails.env.test?
     scope "athletes/:athlete_id/training_philosophy" do
       get "/", to: "training_philosophies#show"
