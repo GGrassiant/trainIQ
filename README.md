@@ -8,7 +8,7 @@
 <h1 align="center">Train smarter. Keep it simple.</h1>
 
 <p align="center">
-  A cross-platform training companion for multi-sport athletes, built around consistency, flexibility, and athlete-controlled planning.
+  A cross-platform training companion for multi-sport athletes, built with React, React Native, and Ruby on Rails.
 </p>
 
 <p align="center">
@@ -25,9 +25,7 @@
   <img src="https://img.shields.io/badge/Docker-3939E8" alt="Docker">
 </p>
 
-<p align="center"><strong>Human-led engineering. AI-assisted development.</strong></p>
-
-## See TrainIQ
+## Screenshots
 
 <p align="center">
   <img src="docs/screenshots/web-dashboard.png" alt="TrainIQ Web dashboard" width="800">
@@ -44,44 +42,46 @@
   </tr>
 </table>
 
-<p align="center"><a href="docs/screenshots/README.md">Explore the screenshot gallery →</a></p>
+<p align="center"><a href="docs/screenshots/README.md">All screenshots</a></p>
 
 ## What's working
 
-- **Training overview:** Web, iOS, and Android show a read-only overview of training data. The server reads from Intervals.icu when configured; the local demo uses synthetic overview data instead.
-- **Training Philosophy:** Edit weekly active-day, cardio-session, and strength-session targets in Web Settings or Mobile My Profile. The Rails Training Engine persists them in PostgreSQL.
-- **Personalization:** English, French, and Spanish translations and light and dark themes across Web and Mobile.
-- **Native Mobile:** Device language detection and local language preference, plus optional native success haptics after saving targets.
+- **Training overview:** a read-only dashboard on Web, iOS, and Android, using Intervals.icu data or synthetic demo data.
+- **Training Philosophy:** weekly targets for active days, cardio sessions, and strength sessions. They can be edited on Web and Mobile and are stored in PostgreSQL.
+- **Languages and themes:** English, French, and Spanish, with light and dark themes.
+- **Native haptics:** optional feedback on iOS and Android after saving targets.
 
-Weekly planning, routines, and recommendations are not implemented yet. See the [roadmap](#roadmap) for the direction beyond today's features.
+Weekly planning, routines, and recommendations are not implemented yet.
 
-## Development status
+## Limitations
 
-**Work in progress: for local development and evaluation, not public deployment.** Services bind to loopback by default; a [trusted LAN workflow](apps/mobile/README.md#physical-iphone-on-a-trusted-network) supports physical iPhone development. Demo mode is local-only and cannot be combined with LAN mode.
+TrainIQ is for local development and evaluation only. It has no authentication, user accounts, or authorization. All visitors share one synthetic athlete ID, and anyone who can reach the APIs can read or change its data.
 
-Demo mode needs no Intervals.icu API key and supplies synthetic training overview data. Training Philosophy still uses real local PostgreSQL persistence, identified by a server-side synthetic athlete UUID. A record is created only on the first valid save.
-
-There is no authentication, athlete account management, or athlete-level authorization: the UUID is not access control, and anyone who can reach the APIs can access or change shared data. Authentication, authorization, secure integrations, and production infrastructure are required before public deployment. See the [development guide](docs/development.md) for security guidance.
+Services listen on loopback by default. A separate [LAN mode](apps/mobile/README.md#physical-iphone-on-a-trusted-network) supports testing on a physical iPhone over a trusted network. Do not expose the app publicly, and keep real athlete data local.
 
 ## Quick start
 
-On macOS or Linux, install the system prerequisites first: Node.js 22 (22.22+), 24 (24.3+), or 26+, pnpm 10.34.6, Ruby 4.0.10 and Bundler 4.0.20, and Docker Engine with Compose (or Docker Desktop). Mobile also requires [iOS](apps/mobile/README.md#ios) or [Android](apps/mobile/README.md#android) tooling. The setup command does not install system tools.
+You need macOS or Linux with:
 
-1. Configure PostgreSQL credentials, the application role, and the host password file using the [database setup](apps/training-engine/README.md#postgresql). Start Docker and PostgreSQL as described there.
-2. From the repository root, install dependencies, create the local Web configuration if absent, and prepare the development and test databases:
+- Node.js 22 (22.22+), 24 (24.3+), or 26+, and pnpm 10.34.6
+- Ruby 4.0.10 and Bundler 4.0.20
+- Docker with Compose
+- For Mobile, the [iOS](apps/mobile/README.md#ios) or [Android](apps/mobile/README.md#android) tooling
+
+1. Start PostgreSQL and create its role and password file by following the [database setup](apps/training-engine/README.md#postgresql).
+2. From the repository root, install project dependencies and prepare the databases:
 
    ```bash
    pnpm run setup
    ```
 
-3. Start the local demo:
+3. Start the demo, then open `http://127.0.0.1:3000`:
 
    ```bash
    pnpm dev --demo
    ```
 
-   Open `http://127.0.0.1:3000` for Web. No Intervals.icu API key or TrainIQ user account is required.
-4. After the platform-specific [Mobile setup](apps/mobile/README.md), keep the demo stack running and launch either platform from another terminal:
+4. Optionally, complete the [Mobile setup](apps/mobile/README.md) and launch an app from another terminal while the demo is running:
 
    ```bash
    pnpm ios --demo
@@ -89,7 +89,9 @@ On macOS or Linux, install the system prerequisites first: Node.js 22 (22.22+), 
    pnpm android --demo
    ```
 
-See the [development guide](docs/development.md) for live data, prerequisites, troubleshooting, device workflows, service management, and verification. It also explains the separately installed Betterleaks scanner required by the configured commit hook.
+The demo needs no Intervals.icu API key or account. Only the training overview is synthetic: Training Philosophy changes are saved to your local database. Demo mode cannot be combined with LAN mode.
+
+See the [development guide](docs/development.md) for live data and troubleshooting.
 
 ## Architecture
 
@@ -110,37 +112,31 @@ flowchart LR
 | Layer | Technology |
 | --- | --- |
 | Web and API | React, TypeScript, TanStack Start and Router, Vite, Nitro, Mantine |
-| Mobile | React Native, TypeScript, TanStack Query, React Native Paper |
+| Mobile | React Native, TypeScript, React Navigation, TanStack Query, React Native Paper |
 | Training Engine | Ruby on Rails, Sorbet, Tapioca |
 | Data and local infrastructure | PostgreSQL, Docker Compose |
 | Shared workspace | pnpm monorepo, design tokens, translations, training-philosophy package |
 
-Mobile calls the Web API, never Rails or PostgreSQL directly. The Training Engine owns domain persistence.
+Mobile calls the Web API, never Rails or PostgreSQL directly. Rails owns the training data and its database.
 
-The interface follows [Electric Endurance](docs/design/brand/README.md): electric blue-violet, lime, and magenta supported by [shared tokens](packages/design-tokens/src/index.ts). Web maps generated CSS variables into its [Mantine theme](apps/web/src/theme.ts); Mobile uses numeric tokens in its [theme](apps/mobile/theme.ts). Typography and responsive layout remain app-specific. The [Web](docs/design/web-concept.png) and [Mobile](docs/design/mobile-concept.png) design concepts are references, not screenshots of implemented functionality.
+Web and Mobile share [design tokens](packages/design-tokens/src/index.ts); see the [brand guide](docs/design/brand/README.md) for colors, typography, and logos. The [Web](docs/design/web-concept.png) and [Mobile](docs/design/mobile-concept.png) concept images are design references and include features that are not built.
 
 ## Engineering practices
 
-- Automated tests cover Web, Mobile, Rails, and developer tooling; [GitHub Actions CI](.github/workflows/ci.yml) runs tests and checks, without native iOS or Android builds.
-- Rails owns the [OpenAPI contract](apps/training-engine/openapi.yaml); generated TypeScript types and Zod runtime validation protect the Web integration boundary.
-- Domain validation and PostgreSQL constraints enforce training-target invariants. Shared packages provide design tokens, translations, and training-philosophy definitions.
-- React Native's New Architecture supports an app-local, Codegen-backed haptics TurboModule on iOS and Android.
-- Type checking, linting, formatting checks, Betterleaks secret scanning, and Dependabot support ongoing maintenance. The [development launcher](docs/development.md#daily-startup) manages service startup, diagnostics, and shutdown.
+- **Testing and CI:** automated tests cover Web, Mobile, Rails, and the development scripts. [GitHub Actions](.github/workflows/ci.yml) runs them with linting and type checks, but does not build the native apps.
+- **API contract:** Rails tests check responses against an [OpenAPI document](apps/training-engine/openapi.yaml). Web generates TypeScript types from it and validates responses with Zod.
+- **Data integrity:** Rails validations and PostgreSQL constraints both enforce the limits on training targets.
+- **Native code:** haptics use a custom TurboModule written in Swift, Objective-C++, and Kotlin, with bindings generated by React Native Codegen.
+- **Maintenance:** Betterleaks scans for secrets, and Dependabot proposes dependency updates.
 
 ## Roadmap
 
-**Structure over rigidity. Consistency over optimization.**
+V1 is manual weekly planning around a calendar. V2 adds recommendations based on factors such as recovery, availability, and weather; the athlete always decides. Authentication and deployment are also planned. See the [roadmap](ROADMAP.md) for status and scope.
 
-TrainIQ's vision centers the calendar and leaves decisions with the athlete:
+## AI-assisted development
 
-- **Philosophy:** Long-term goals and training principles.
-- **Routine:** A flexible reference training week.
-- **Adaptation:** Daily adjustments for availability, recovery, motivation, weather, and recent training.
+I define the requirements and architecture. AI coding agents help with implementation, tests, documentation, debugging, and review. I test the result, approve the code, and control Git history and merges. See the [workflow](docs/ai-assisted-development.md).
 
-Today, the implemented slice is the training overview and editable weekly targets described above. **V1** aims for manual, athlete-controlled training planning; **V2** explores adaptive training recommendations. Authentication, account management, secure integrations, and production deployment are future work. These are directions, not release commitments; see the [detailed roadmap](ROADMAP.md) for open scope and architecture.
+## Documentation
 
-## Development approach
-
-**Human-led engineering. AI-assisted development.** AI coding agents assist with implementation, testing, documentation, debugging, and code review. The human developer owns the product vision, priorities, architecture, trade-offs, manual validation, security considerations, final code approval, and Git history and merge decisions. See [AI-assisted development](docs/ai-assisted-development.md).
-
-[Development guide](docs/development.md) · [Mobile guide](apps/mobile/README.md) · [Training Engine guide](apps/training-engine/README.md) · [Engineering guidelines](AGENTS.md) · [Original vision archive](docs/archive/original-vision.md)
+[Development](docs/development.md) · [Mobile](apps/mobile/README.md) · [Training Engine](apps/training-engine/README.md) · [Engineering guidelines](AGENTS.md) · [Original vision (archive)](docs/archive/original-vision.md)
