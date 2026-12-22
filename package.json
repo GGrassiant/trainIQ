@@ -14,7 +14,7 @@
     "test:dev": "node --test scripts/dev.test.mjs"
   },
   "dependencies": {
-    "react": "19.3.0"
+    "react": "19.3.1"
   },
   "engines": {
     "node": "^22.22.0 || ^24.3.0 || >=26.0.0"
