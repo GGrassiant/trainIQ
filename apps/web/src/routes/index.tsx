@@ -33,6 +33,7 @@ function Home() {
   return (
     <div className="portal-page">
       <h1>{t('navigation.dashboard')}</h1>
+      {overview.demo && <p className="portal-message">{t('overview.demoData')}</p>}
       <section className="training-state">
         <div className="training-state-heading">
           <h2>{t('overview.trainingState')}</h2>

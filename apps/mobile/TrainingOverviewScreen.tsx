@@ -136,6 +136,7 @@ export default function TrainingOverviewScreen() {
 
   return (
     <>
+      {data.demo && <Text style={message}>{t('overview.demoData')}</Text>}
       <View style={styles.trainingState}>
         <Text accessibilityRole="header" style={styles.trainingHeading}>
           {t('overview.trainingState')}

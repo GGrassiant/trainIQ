@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getTrainingOverview } from "./intervals.server";
+import { getTrainingOverview } from "./training-overview.server";
 
 export const loadTrainingOverview = createServerFn({ method: "GET" }).handler(async () => {
   try {

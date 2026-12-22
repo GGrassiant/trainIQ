@@ -72,6 +72,7 @@ export type Activity = {
 };
 
 export type TrainingOverview = {
+  demo?: true;
   trainingState: TrainingState;
   recentActivities: Activity[];
 };

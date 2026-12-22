@@ -8,10 +8,10 @@ import {
 } from "./dev-process.mjs";
 import { checkDatabaseConnection, checkDatabaseService, databaseOptions, prepareDatabase, startDatabase } from "./dev-database.mjs";
 import { androidOptions, checkAdb, checkAndroidJava, checkAndroidSdk, checkBundler, checkJavaScript, checkJsDependencies, checkMobile, checkNode, checkPnpm, checkPods, checkRuby, checkRubyGems, checkXcode, doctorRuby, localOptions, webOptions, workflowFor } from "./dev-checks.mjs";
-import { checkoutKey, hasServiceIdentity, metroReady, serviceIdentity } from "./dev-identity.mjs";
+import { checkoutKey, hasServiceIdentity, metroReady, serviceIdentity, webIdentity } from "./dev-identity.mjs";
 import { androidAppIsActive, androidForwarding, doctorAndroidTarget, launchNative, METRO_PORT, selectTarget, watchAndroidConnection } from "./dev-mobile.mjs";
 import { lanAddress } from "./dev-network.mjs";
-import { developmentMessages, heading, help, status } from "./dev-ui.mjs";
+import { developmentMessages, heading, help, mobileStackMessage, status } from "./dev-ui.mjs";
 import { createDoctor } from "./dev-doctor.mjs";
 import { configureHooks } from "./dev-hooks.mjs";
 
@@ -134,10 +134,8 @@ async function setup(session, database) {
   await prepareDatabase(session, database, runTask);
 }
 
-function identities(key, config, database, host) {
-  const web = serviceIdentity(key, root, "web", [
-    config.TRAINING_ENGINE_BASE_URL, config.TRAINING_ENGINE_ATHLETE_ID, config.INTERVALS_API_KEY, host,
-  ]);
+function identities(key, config, database, host, demo = false) {
+  const web = webIdentity(key, root, config, host, demo);
   const env = database?.options.env;
   const engine = env && serviceIdentity(key, root, "engine", [env.PGHOST, env.PGPORT, env.PGUSER, env.PGPASSFILE]);
   return { web, engine };
@@ -293,12 +291,12 @@ async function main(session, selection) {
     const mobile = checkMobile(root, workflow, local);
     mobile.root = root;
     const config = await webOptions(root, true);
-    if (selection.lan) config.INTERVALS_API_KEY = "";
-    const identity = identities(checkoutKey(root), config, databaseOptions(root, local), host);
+    if (selection.lan || selection.demo) config.INTERVALS_API_KEY = "";
+    const identity = identities(checkoutKey(root), config, databaseOptions(root, local), host, selection.demo);
     const rails = await inspectService("Training Engine", 3001, engineProbe(identity.engine, config.TRAINING_ENGINE_ATHLETE_ID), false);
     const web = await inspectService("Web", 3000, webReady(identity.web), false);
     if (rails !== "reusable" || web !== "reusable" || !await webTargetsReady()) {
-      throw new Error("Mobile needs this checkout's local Web and Training Engine APIs. Start `pnpm dev` in a separate terminal first.");
+      throw new Error(mobileStackMessage(selection.demo));
     }
     const metroIdentity = serviceIdentity(checkoutKey(root, true), root, "metro", [host, METRO_PORT]);
     const metroProbe = () => metroReady(metroOrigin, metroIdentity);
@@ -334,12 +332,12 @@ async function main(session, selection) {
   }
 
   const config = await webOptions(root, Boolean(database));
-  if (selection.lan) {
+  if (selection.lan || selection.demo) {
     config.INTERVALS_API_KEY = "";
   }
-  const messages = developmentMessages(selection.lan, webOrigin, Boolean(database), config.INTERVALS_API_KEY);
+  const messages = developmentMessages(selection.lan, webOrigin, Boolean(database), config.INTERVALS_API_KEY, selection.demo);
   console.log(messages.mode);
-  const identity = identities(checkoutKey(root, true), config, database, host);
+  const identity = identities(checkoutKey(root, true), config, database, host, selection.demo);
   const engineReady = database ? engineProbe(identity.engine, config.TRAINING_ENGINE_ATHLETE_ID) : undefined;
   const webProbe = webReady(identity.web);
   if (engineReady) await inspectService("Training Engine", 3001, engineReady, false);
@@ -354,7 +352,7 @@ async function main(session, selection) {
     });
   }
   await runService(session, "Web", 3000, webProbe, pnpm, ["--filter", "web", "dev", ...(selection.lan ? ["--host", host] : [])], {
-    cwd: root, env: { ...process.env, ...config, NODE_ENV: "development", TRAINIQ_DEV_IDENTITY: identity.web, TRAINIQ_DEV_LAN: selection.lan ? "1" : "0" },
+    cwd: root, env: { ...process.env, ...config, NODE_ENV: "development", TRAINIQ_DEV_IDENTITY: identity.web, TRAINIQ_DEV_LAN: selection.lan ? "1" : "0", TRAINIQ_DEV_DEMO: selection.demo ? "1" : "0" },
   });
   if (database && !await webTargetsReady()) {
     throw new Error("Web started but cannot read training targets. Check the Web and Training Engine logs and apps/web/.env.local.");

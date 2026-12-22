@@ -42,6 +42,7 @@ export const en = {
     outOfRange: "This target is outside the allowed range.",
   },
   overview: {
+    demoData: "Demo data",
     trainingState: "Current training state",
     recentActivities: "Recent activities",
     loading: "Loading training data",

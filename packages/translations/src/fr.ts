@@ -44,6 +44,7 @@ export const fr = {
     outOfRange: "Cet objectif est hors de la plage autorisée.",
   },
   overview: {
+    demoData: "Données de démonstration",
     trainingState: "État de forme",
     recentActivities: "Activités récentes",
     loading: "Chargement des données d’entraînement",

@@ -31,6 +31,12 @@ export function serviceIdentity(key, root, service, configuration) {
     .digest("hex");
 }
 
+export function webIdentity(key, root, config, host, demo = false) {
+  return serviceIdentity(key, root, "web", [
+    config.TRAINING_ENGINE_BASE_URL, config.TRAINING_ENGINE_ATHLETE_ID, config.INTERVALS_API_KEY, host, demo ? "demo" : "live",
+  ]);
+}
+
 export function hasServiceIdentity(origin, expected) {
   if (!expected) return false;
   return httpCheck(`${origin}/__trainiq_dev`, response =>

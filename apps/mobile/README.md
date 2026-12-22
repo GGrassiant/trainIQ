@@ -53,6 +53,12 @@ No SDK path needs to be stored in the repository.
 
 ## Run
 
+For synthetic overview data, start `pnpm dev --demo`, then run
+`pnpm ios --demo` or `pnpm android --demo` in another terminal. Platform
+prerequisites and local Training Philosophy persistence are unchanged. Demo
+does not support the physical iPhone LAN workflow; stop Web before switching
+between demo and normal mode. Doctor checks expect normal mode.
+
 Start `pnpm dev` from the repository root, then run `pnpm ios` or `pnpm android`
 in a second terminal. A unique available virtual device can be started
 automatically; use `pnpm ios --simulator <name-or-id>`,

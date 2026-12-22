@@ -44,6 +44,7 @@ export const es = {
     outOfRange: "Este objetivo está fuera del intervalo permitido.",
   },
   overview: {
+    demoData: "Datos de demostración",
     trainingState: "Estado de forma",
     recentActivities: "Actividades recientes",
     loading: "Cargando datos de entrenamiento",

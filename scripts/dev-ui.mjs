@@ -13,11 +13,16 @@ export function status(kind, message) {
   console.log(`${label} ${message}`);
 }
 
-export function developmentMessages(lan, origin, full, intervalsKey) {
+export function developmentMessages(lan, origin, full, intervalsKey, demo = false) {
   if (lan) return {
     mode: "LAN mode: for physical mobile development on trusted local networks only. Web exposes only Mobile API routes; Intervals.icu is disabled. Rails and PostgreSQL remain on loopback.",
     warning: undefined,
     ready: "Mobile API ready. The Web UI is not available in LAN mode. Press Ctrl+C to end this session.",
+  };
+  if (demo) return {
+    mode: "Demo mode: synthetic overview data; services use loopback.",
+    warning: undefined,
+    ready: `Open ${origin}/. Press Ctrl+C to end this session.`,
   };
   return {
     mode: "Development mode: services use loopback.",
@@ -28,12 +33,16 @@ export function developmentMessages(lan, origin, full, intervalsKey) {
 
 export function help(command) {
   const descriptions = {
-    dev: "pnpm dev [--lan [local-ipv4]]    Start PostgreSQL, Rails, and Web.",
+    dev: "pnpm dev [--demo | --lan [local-ipv4]]    Start PostgreSQL, Rails, and Web.",
     web: "pnpm dev:web                     Start Web only.",
     setup: "pnpm run setup [--web]           Install project dependencies and prepare databases.",
     doctor: "pnpm run doctor [dev|web|ios|android]   Check prerequisites without starting services.",
-    ios: "pnpm ios [--simulator name-or-id]\npnpm ios --device [name-or-id] --lan [local-ipv4]",
-    android: "pnpm android [--device serial | --avd name]",
+    ios: "pnpm ios [--demo] [--simulator name-or-id]\npnpm ios --device [name-or-id] --lan [local-ipv4]",
+    android: "pnpm android [--demo] [--device serial | --avd name]",
   };
   return `TrainIQ · ${command}\n\n${descriptions[command] ?? Object.values(descriptions).join("\n")}\n\nUse --help to show this message. See README.md for prerequisites and troubleshooting.`;
+}
+
+export function mobileStackMessage(demo) {
+  return `Mobile needs this checkout's local Web and Training Engine APIs. Start \`pnpm dev${demo ? " --demo" : ""}\` in a separate terminal first.`;
 }

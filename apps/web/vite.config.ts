@@ -11,7 +11,14 @@ export function allowLanRequest(remote: string | undefined, local: string | unde
     || (method === "PUT" && pathname === "/api/training-philosophy");
 }
 
-export default defineConfig({
+export function assertDemoBind(demo: boolean, lan: boolean, host: string | boolean | undefined) {
+  if (demo && (lan || !["127.0.0.1", "localhost", "::1"].includes(String(host)))) {
+    throw new Error("Demo mode requires a loopback-only Web bind.");
+  }
+}
+
+export default defineConfig(({ command, isPreview }) => ({
+  define: { __TRAINIQ_DEV_SERVER__: JSON.stringify(command === "serve" && !isPreview) },
   resolve: { dedupe: ["react", "react-dom"] },
   server: {
     host: "127.0.0.1",
@@ -30,6 +37,7 @@ export default defineConfig({
     {
       name: "trainiq-dev-identity",
       configureServer(server) {
+        assertDemoBind(process.env.TRAINIQ_DEV_DEMO === "1", process.env.TRAINIQ_DEV_LAN === "1", server.config.server.host);
         const identity = process.env.TRAINIQ_DEV_IDENTITY;
         const lan = process.env.TRAINIQ_DEV_LAN === "1";
         if (lan) {
@@ -53,4 +61,4 @@ export default defineConfig({
     nitro({ preset: "node_server" }),
     viteReact(),
   ],
-});
+}));

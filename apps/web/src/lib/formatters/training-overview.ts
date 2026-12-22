@@ -9,6 +9,7 @@ export function formatTrainingOverview(overview: TrainingOverview, locale: strin
   const formatNumber = (value: number | null) => value === null ? MISSING : numberFormat.format(value);
 
   return {
+    ...(overview.demo ? { demo: true as const } : {}),
     trainingState: {
       fitness: formatNumber(overview.trainingState.fitness),
       fatigue: formatNumber(overview.trainingState.fatigue),
