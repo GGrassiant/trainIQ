@@ -1,25 +1,18 @@
 # AI-assisted development
 
-**Human-led engineering. AI-assisted development.**
+TrainIQ is developed by one person with the help of AI coding agents. The agents
+follow the repository's [engineering guidelines](../AGENTS.md).
 
-TrainIQ is developed collaboratively with AI coding agents. They assist with
-implementation, testing, documentation, debugging, and code review, guided by
-the project's [engineering guidelines](../AGENTS.md). Their suggestions and
-changes are inputs to the development process, not independent product or
-release decisions.
+1. The developer defines the requirements and makes the product, architecture,
+   and security decisions.
+2. Agents help implement a focused change, including tests and documentation,
+   and help debug and review it.
+3. Relevant automated checks run locally. GitHub Actions runs the CI checks on
+   pull requests.
+4. The developer tests the behavior manually on the affected platforms.
+5. The developer reviews and approves the code, and controls Git history and
+   merges.
 
-The human defines requirements and architectural direction; agents help
-implement a focused change and review its code, tests, and documentation.
-Relevant automated checks support review, while the human validates behavior
-manually across the affected platforms. Changes can be proposed through pull
-requests, with GitHub Actions providing additional checks. The human decides
-what is approved or merged and controls the resulting Git history.
-
-The human developer retains ownership of product vision and prioritization,
-architecture and technical trade-offs, manual testing and validation, security
-considerations, and final code approval. Git history and merge decisions also
-remain with the human developer.
-
-AI assistance in development is distinct from product functionality. Adaptive
-recommendations are a [future direction](../ROADMAP.md#5-v2--future-recommendations),
-not a claim that the current application is AI-powered.
+This describes how TrainIQ is built, not what it does. The app has no AI
+features today; recommendations are
+[planned for V2](../ROADMAP.md#5-v2--future-recommendations).

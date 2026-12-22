@@ -1,11 +1,10 @@
 # TrainIQ V1 roadmap
 
-The V1 objective is manual, athlete-driven weekly planning. Athletes build and
-adjust their own week. See the [README](README.md#whats-working) for the current
-product.
+V1 lets athletes build and adjust their own training week manually. See the
+[README](README.md#whats-working) for what works today.
 
-Checked milestones are implemented. Unchecked milestones are open;
-items marked **Explore** are evaluations rather than implementation commitments.
+Checked milestones are done and unchecked milestones are open. Items marked
+**Explore** are evaluations, not commitments to build something.
 
 ## Product direction
 
@@ -18,22 +17,19 @@ require separate layers in the code.
 ## 1. Foundation & Internationalization
 
 - [x] Migrate Web from Next.js to TanStack Start on Node.js.
-- [x] Make Intervals.icu reads resilient: validate upstream responses with Zod,
-  apply a shared timeout, and preserve restricted activities.
-- [x] Internationalize Web in English, French, and Spanish, with browser
+- [x] Handle Intervals.icu failures safely: validate responses with Zod, apply a
+  shared timeout, and preserve restricted activities.
+- [x] Translate Web into English, French, and Spanish, with browser
   language detection and regional formatting.
-- [x] Internationalize Mobile in English, French, and Spanish, with device
-  language detection, regional formatting, and shared catalogues.
+- [x] Translate Mobile into English, French, and Spanish, with device
+  language detection, regional formatting, and translations shared with Web.
 - [x] Handle canceled incoming Web requests separately from application errors.
 - [x] Add language selection: Web stores the preference in a cookie and Mobile
   uses device-local storage.
 - [ ] **Explore:** Evaluate Vitest compatibility with React Native against the
   existing Jest setup, including native module mocks.
-- [ ] Add persistent SSR and hydration regression tests, including isolation
-  between requests for different languages.
-- [ ] Complete native locale rendering verification across iOS and Android.
-  iOS Hermes simulator smoke checks passed; Android native rendering is still
-  unverified.
+- [ ] Add regression tests for SSR, hydration, and language isolation.
+- [ ] Verify translations and regional formatting on iOS and Android.
 
 ## 2. Design & UI
 
@@ -53,11 +49,11 @@ require separate layers in the code.
 
 ## 3. Native Mobile Development
 
-- [x] Deliver optional save-confirmation haptics as a custom Turbo Native Module,
-  with React Native Codegen bindings, Swift and Objective-C++ on iOS, and Kotlin
-  on Android.
-- [x] Test the save flow with the native boundary mocked, including unavailable
-  modules and native errors.
+- [x] Add optional haptic feedback after saving, using a custom Turbo Native
+  Module with Codegen bindings, Swift and Objective-C++ on iOS, and Kotlin on
+  Android.
+- [x] Test the save flow with a mocked haptics module, including when the module
+  is missing or fails.
 - [x] Manually validate on iOS Simulator and on iPhone 13 mini, including native
   success haptics after saving Training Philosophy on the physical device.
 - [x] Manually validate the dashboard and Training Philosophy persistence on
@@ -65,7 +61,7 @@ require separate layers in the code.
 - [ ] Validate on a physical Android device, including haptic feedback; see the
   [Mobile verification guide](apps/mobile/README.md#regenerate-and-verify).
 - [ ] Adopt React Native Reanimated and Gesture Handler for Mobile interactions.
-- [ ] Use worklets and gestures for the calendar, support reduced motion, and
+- [ ] Use worklets and gestures in the calendar, support reduced motion, and
   profile Mobile performance.
 
 ## 4. Core Product Features
@@ -86,21 +82,19 @@ require separate layers in the code.
 - [ ] Track weekly objectives and progress against completed activities.
 - [ ] Let athletes adjust planned sessions manually as their circumstances
   change.
-- [ ] Add athlete-authorized Intervals.icu OAuth integration in the Node.js
-  application layer.
+- [ ] Let athletes connect Intervals.icu through OAuth, handled by the Node.js
+  application.
 
 ## 5. V2 — Future Recommendations
 
-V2 recommendations follow manual planning in V1. Recommendation
-logic and computational algorithms belong in Node.js/TypeScript, with
-TanStack AI where appropriate. AI proposes, Rails validates and persists, and
-the athlete decides.
+V2 builds on manual planning from V1. Recommendation logic and algorithms
+belong in the Node.js application, with TanStack AI where appropriate. AI
+proposes, Rails validates and saves, and the athlete decides.
 
 - [ ] Integrate weather to inform indoor and outdoor training options.
-- [ ] Integrate Apple Health and Health Connect for athlete-authorized data
-  access.
+- [ ] Integrate Apple Health and Health Connect with the athlete's permission.
 - [ ] Capture daily readiness, motivation, and available time as context for
-  intelligent recommendations.
+  recommendations.
 - [ ] Publish confirmed planned workouts to Intervals.icu and reconcile them
   with recorded activity, including when the Mobile app is closed.
 - [ ] Recommend training options using the athlete's goals, recent activity,
@@ -111,15 +105,15 @@ the athlete decides.
   constraints. Keep authorization, synchronization, and calendar changes in
   deterministic application logic.
 - [ ] Explain why a session fits today and what trade-offs alternatives make.
-- [ ] Evaluate recommendation quality and adherence to constraints with
+- [ ] Test recommendation quality and compliance with training constraints using
   representative scenarios. Track reliability, latency, cost, and athlete
   feedback.
 - [ ] Provide a deterministic fallback when AI is unavailable or the output
   fails validation.
 
-For planned synchronization, Intervals.icu is the source of truth for
-recorded activities and the published calendar. Synchronization belongs in
-the Node.js application layer and must:
+When workout publishing is added, Intervals.icu will be the source of truth for
+recorded activities and the published calendar. Synchronization belongs in the
+Node.js application and must:
 
 - Modify only TrainIQ-owned workouts with athlete authorization. Preserve
   manually created workouts and never delete a completed activity.
@@ -132,14 +126,13 @@ the Node.js application layer and must:
 ## 6. Developer Experience
 
 - [x] Define an OpenAPI specification for the Training Engine.
-- [x] Generate TypeScript API types from the specification and check their
-  freshness in CI.
+- [x] Generate TypeScript API types from the specification and check in CI that
+  they are up to date.
 - [x] Validate Rails responses against the OpenAPI contract in integration tests.
 - [ ] Add Node-to-Rails integration tests.
-- [ ] Add Dockerfiles for Web and the Training Engine.
 - [x] Provide PostgreSQL through Docker Compose for local development.
-- [ ] Provide a containerized development environment for Web and the Training
-  Engine.
+- [x] Add a local demo mode with synthetic training overview data.
+- [ ] Containerize Web and the Training Engine using Docker and Docker Compose.
 - [ ] Add container build and security checks.
 - [ ] Define specialized development agents for recurring project tasks.
 - [ ] Build reusable project skills around workflows that prove useful.
@@ -147,8 +140,8 @@ the Node.js application layer and must:
 - [ ] Define an end-to-end testing strategy for critical athlete flows.
 - [ ] Document architecture and engineering decisions as they are made.
 
-Local agent and skill configurations remain optional. Follow the
-[repository conventions](AGENTS.md) and deliver one useful slice at a time.
+Local agent and skill configurations remain optional. See the
+[engineering guidelines](AGENTS.md) for repository conventions.
 
 ## 7. Security & Deployment
 
@@ -158,7 +151,7 @@ Local agent and skill configurations remain optional. Follow the
 - [ ] Add secure management of athlete integration credentials.
 - [ ] Deploy to production once access controls and credential management are
   in place. Keep real athlete data in trusted local development until then.
-- [ ] Publish a portfolio demo using sample data.
+- [ ] **Explore:** Publish a public demo with synthetic data.
 
 ## 8. Future Enhancements — Post V1
 
@@ -176,10 +169,6 @@ Local agent and skill configurations remain optional. Follow the
   isolation, Intervals.icu OAuth, native device verification, and deployment
   remain in V1. Weather, health integrations, planned workout synchronization, and
   daily recommendation context move to V2.
-- **Portfolio demo and production:** The roadmap lists a sample-data demo
-  alongside a production release gated on access controls. Decide whether the
-  demo is an isolated sample experience or part of that release. The current
-  unauthenticated app is restricted to trusted local development.
 
 ## Architecture
 
@@ -196,10 +185,10 @@ flowchart LR
     App -.-> AI["Future recommendations · TanStack AI where useful"]
 ```
 
-| Area | Current approach or open decision |
+| Area | Current approach |
 | --- | --- |
-| Server state | Mobile uses TanStack Query. Evaluate it for Web if client-side server state needs it. |
-| API contracts | Node calls the Training Engine over locale-neutral REST JSON. This contract is the engine boundary. |
+| Server state | Web uses TanStack Start loaders and server functions. Mobile uses TanStack Query. |
+| API contracts | Node calls the Training Engine over REST JSON, defined by its [OpenAPI document](apps/training-engine/openapi.yaml). API data is not localized. |
 | Intervals.icu | Node reads and validates external responses. The Mobile API returns normalized overview data; restricted activities keep their dates, with `detailsRestricted: true` and null detail fields. The key stays in Node. |
 | Persistence | Rails owns the Training Engine database and migrations. Node has no direct access to that database. |
 | Training rules | Rails validates invariants and lifecycle transitions. It does not recommend, score, or optimize workouts or schedules. |
