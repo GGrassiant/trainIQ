@@ -238,8 +238,8 @@ RAILS_ENV=development bin/rails db:prepare
 RAILS_ENV=test bin/rails db:prepare
 ```
 
-For regular Docker use, follow [daily startup](../../README.md#daily-startup) and
-[daily shutdown](../../README.md#daily-shutdown). After starting Rails,
+For regular Docker use, follow [daily startup](../../docs/development.md#daily-startup) and
+[daily shutdown](../../docs/development.md#daily-shutdown). After starting Rails,
 `curl --fail --include http://127.0.0.1:3001/up` checks liveness; `db:prepare`
 verifies the database setup separately.
 

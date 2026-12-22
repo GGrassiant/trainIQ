@@ -37,13 +37,13 @@ require separate layers in the code.
 
 ## 2. Design & UI
 
-- [x] Establish [Electric Endurance](README.md#design-electric-endurance) and
+- [x] Establish [Electric Endurance](docs/design/brand/README.md) and
   apply shared design tokens on both platforms. Use Mantine for Web and
-  platform-native React Native components for Mobile.
+  React Native components for Mobile.
 - [x] Establish [Web](docs/design/web-concept.png) and
   [Mobile](docs/design/mobile-concept.png) concepts as design references.
-- [ ] **Explore:** Validate React Native Paper for Mobile; adopt it if it meets
-  the product's design and platform needs.
+- [x] Use React Native Paper for the Mobile Training Philosophy form.
+- [ ] **Explore:** Evaluate React Native Paper for broader Mobile use.
 - [x] Add Mobile navigation: **Today**, **My Week**, and **My Profile**.
 - [ ] Build the Mobile **Today** screen around the planned session and the
   athlete's next decision.
@@ -53,12 +53,17 @@ require separate layers in the code.
 
 ## 3. Native Mobile Development
 
-- [ ] Deliver haptic feedback as the first custom Turbo Native Module.
-- [ ] Use React Native Codegen to generate typed bindings for the native interface.
-- [ ] Implement the iOS side with Swift and Objective-C++.
-- [ ] Implement the Android side with Kotlin.
-- [ ] Test the native module on both platforms and handle unavailable hardware
-  or native errors without interrupting the training flow.
+- [x] Deliver optional save-confirmation haptics as a custom Turbo Native Module,
+  with React Native Codegen bindings, Swift and Objective-C++ on iOS, and Kotlin
+  on Android.
+- [x] Test the save flow with the native boundary mocked, including unavailable
+  modules and native errors.
+- [x] Manually validate on iOS Simulator and on iPhone 13 mini, including native
+  success haptics after saving Training Philosophy on the physical device.
+- [x] Manually validate the dashboard and Training Philosophy persistence on
+  Android Emulator.
+- [ ] Validate on a physical Android device, including haptic feedback; see the
+  [Mobile verification guide](apps/mobile/README.md#regenerate-and-verify).
 - [ ] Adopt React Native Reanimated and Gesture Handler for Mobile interactions.
 - [ ] Use worklets and gestures for the calendar, support reduced motion, and
   profile Mobile performance.
@@ -73,7 +78,8 @@ require separate layers in the code.
   Settings, backed by the development/test Training Philosophy API.
 - [ ] Capture the remaining training philosophy, including goals and target
   events.
-- [ ] Integrate Training Philosophy on Mobile.
+- [x] Edit weekly Training Philosophy targets in Mobile My Profile through the
+  Web API.
 - [ ] Define seasonal routines and reference weeks.
 - [ ] Let athletes create and edit a weekly plan manually, using their routine,
   recent activity, and recovery as context.
@@ -125,12 +131,15 @@ the Node.js application layer and must:
 
 ## 6. Developer Experience
 
-- [ ] Define an OpenAPI specification for the Training Engine.
-- [ ] Generate TypeScript API types from the specification and check their
+- [x] Define an OpenAPI specification for the Training Engine.
+- [x] Generate TypeScript API types from the specification and check their
   freshness in CI.
-- [ ] Validate the API contract and add Node-to-Rails integration tests.
+- [x] Validate Rails responses against the OpenAPI contract in integration tests.
+- [ ] Add Node-to-Rails integration tests.
 - [ ] Add Dockerfiles for Web and the Training Engine.
-- [ ] Provide an optional Docker Compose development environment.
+- [x] Provide PostgreSQL through Docker Compose for local development.
+- [ ] Provide a containerized development environment for Web and the Training
+  Engine.
 - [ ] Add container build and security checks.
 - [ ] Define specialized development agents for recurring project tasks.
 - [ ] Build reusable project skills around workflows that prove useful.
@@ -164,8 +173,8 @@ Local agent and skill configurations remain optional. Follow the
 
 - **First manual-planning release:** V1 focuses on manual planning, weekly
   progress, and athlete-controlled adjustments. Authentication, data
-  isolation, Intervals.icu OAuth, custom native modules, and deployment remain
-  in V1. Weather, health integrations, planned workout synchronization, and
+  isolation, Intervals.icu OAuth, native device verification, and deployment
+  remain in V1. Weather, health integrations, planned workout synchronization, and
   daily recommendation context move to V2.
 - **Portfolio demo and production:** The roadmap lists a sample-data demo
   alongside a production release gated on access controls. Decide whether the

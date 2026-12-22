@@ -6,6 +6,10 @@ existing tight spacing. The application headers remain text. Both assets use
 Electric Endurance's Electric Blue `#3939E8`, white `#FFFFFF`, and magenta
 `#DB4BC3`. Raster antialiasing introduces intermediate edge colors.
 
+`wordmark-light.svg` is the documentation variant for light backgrounds: it
+uses the same paths and magenta accent, with Electric Blue lettering. The root
+README selects the original white-lettered wordmark for dark backgrounds.
+
 ## Exporting
 
 The checked-in files were exported with `rsvg-convert` (librsvg) and ImageMagick,

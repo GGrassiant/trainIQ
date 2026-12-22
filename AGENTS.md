@@ -68,7 +68,7 @@ boundaries over speculative flexibility.
 - Never commit secrets. The only `.env*` files allowed in Git are non-secret
   `.env.example` templates.
 - Keep environment-specific settings explicit and credentials server-side.
-  See the [local setup](README.md#local-development) for the synthetic Web
+  See the [local setup](docs/development.md#local-development) for the synthetic Web
   configuration and the standalone PostgreSQL cluster.
 
 ## Application architecture
