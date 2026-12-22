@@ -1,0 +1,82 @@
+version: 2
+
+# Enable the dependency graph, Dependabot alerts, and Dependabot security
+# updates in the repository's GitHub security settings.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+    groups:
+      react-native-stack:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+          - "react-native"
+          - "@react-native/*"
+          - "@react-native-community/cli*"
+          - "metro*"
+        update-types:
+          - minor
+          - patch
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: bundler
+    directories:
+      - /apps/mobile
+      - /apps/training-engine
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      sorbet:
+        patterns:
+          - "sorbet"
+          - "sorbet-*"
+        update-types:
+          - minor
+          - patch
+      bundler-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      compose-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
