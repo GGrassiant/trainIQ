@@ -79,6 +79,7 @@ export type TrainingOverview = {
 async function fetchIntervals(apiKey: string, path: string, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(`${ATHLETE_URL}${path}`, {
     signal,
+    redirect: "error",
     headers: {
       // Intervals uses Basic auth with the literal username "API_KEY".
       Authorization: `Basic ${Buffer.from(`API_KEY:${apiKey}`).toString("base64")}`,

@@ -53,8 +53,21 @@ No SDK path needs to be stored in the repository.
 
 ## Run
 
-Follow [daily startup](../../README.md#daily-startup) for Metro and the native
-app. Android reverse forwarding lets the device reach Metro and Web via
+Start `pnpm dev` from the repository root, then run `pnpm ios` or `pnpm android`
+in a second terminal. A unique available virtual device can be started
+automatically; use `pnpm ios --simulator <name-or-id>`,
+`pnpm android --device <serial>`, or `pnpm android --avd <name>` when
+selection is ambiguous. Set `ANDROID_SERIAL` in the root's ignored
+`.env.trainiq.local` if more than one target is connected; the same file can
+hold literal `JAVA_HOME` or `ANDROID_HOME` paths. The launcher checks the
+selected platform's prerequisites, starts or reuses Metro, and keeps it
+available until Ctrl+C. It does not change signing or stop an emulator.
+`pnpm run doctor android` checks for an authorized target without setting up
+ADB forwarding. `pnpm ios` uses an available iOS simulator, preferring a
+booted one. Both launch commands use Metro on port 8081.
+
+For the [manual workflow](../../README.md#manual-service-commands), Android
+reverse forwarding lets the device reach Metro and Web via
 `localhost` while the servers stay on loopback. If multiple devices are
 connected, use `adb devices` to find the serial, run both forwarding commands as
 `adb -s <serial> reverse …`, and select that same device with
@@ -65,20 +78,51 @@ connected, use `adb devices` to find the serial, run both forwarding commands as
 The iPhone and Mac must be on the same trusted private Wi-Fi network without
 client isolation. Web's Mobile API has **no authentication**: anyone who can
 reach it can read and change the synthetic athlete's targets, and can see
-dashboard data configured on Web. Metro also serves development code over HTTP.
+dashboard data configured on Web. Metro also exposes development code and
+debugging interfaces over HTTP to reachable peers.
 Use synthetic data, do not configure a real Intervals.icu account for this
 session, and do not use public, shared, or untrusted networks. Do not forward
 these ports through a router or firewall, or use a tunnel. Stop Web and Metro
 when finished.
 
-Start PostgreSQL and Rails as in [daily startup](../../README.md#daily-startup);
+The root launcher supports `pnpm dev --lan [local-ipv4]` and, in another
+terminal, `pnpm ios --device [name-or-id] --lan [local-ipv4]`. Supply the same
+private address to both when it cannot be selected unambiguously. LAN mode
+exposes only the Mobile API routes on Web, disables Web HMR and the Intervals.icu
+key for the session, and keeps Rails and PostgreSQL on loopback. Use React
+Native's **Configure Bundler** setting if the device guesses a different Metro
+address. The manual commands below remain available.
+
+Physical iPhone builds also require a trusted, connected device and working
+development signing in Xcode, including an appropriate Apple account, team,
+and provisioning profile. Configure these locally in Xcode; the launcher does
+not configure or change signing. Do not commit local signing settings.
+
+### Metro troubleshooting
+
+Metro readiness confirms the server responds, not that the device received
+the JavaScript bundle. Inspect the Metro log path printed at startup if a
+device stalls. A Watchman `MustScanSubDirs` or `UserDropped` warning may
+indicate a recrawl; inspect Watchman's own troubleshooting guidance before
+resetting watches. TrainIQ never resets Watchman watches or caches automatically.
+
+An intermittent Android first launch has been observed to fail to load the
+bundle. The root cause is not confirmed. If it recurs, collect Metro request and
+bundling logs from the startup log path and Android application logs (for
+example, `adb -s <serial> logcat`) before reopening the app. Review logs for
+sensitive information before sharing. The current workaround is to manually
+close and reopen the application.
+
+### Manual physical iPhone setup
+
+Start PostgreSQL and Rails as in [manual service commands](../../README.md#manual-service-commands);
 both remain bound to loopback. Stop any existing Web and Metro processes first.
 The following commands assume Wi-Fi is `en0`. From the repository root, in
 separate terminals, start Web and Metro on the Mac's Wi-Fi address only:
 
 ```sh
 IP="$(ipconfig getifaddr en0)"
-test -n "$IP" && pnpm --filter web dev --host "$IP"
+test -n "$IP" && TRAINIQ_DEV_LAN=1 INTERVALS_API_KEY= pnpm --filter web dev --host "$IP"
 ```
 
 ```sh

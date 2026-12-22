@@ -1,0 +1,103 @@
+title = "TrainIQ reviewed examples"
+minVersion = "2.0.3"
+
+# Compare the entire line, preserving indentation. Git and stdin may differ
+# by a terminal LF. Insert the verified value into its exact source context
+# so the policy itself doesn't contain credential assignments.
+filter = '''
+let path = attributes["path"];
+let rule = finding.rule_id;
+let value = finding.secret;
+let line = trimSuffix(finding.line, "\n");
+let jsonKey = '"password"';
+let rubyArg = 'password' + ': "' + value + '"';
+
+// Former Compose setup placeholder.
+(
+  path == "apps/training-engine/README.md" &&
+  rule == "generic-password" &&
+  value == "replace_with_your_own_password" &&
+  line == "   TRAINIQ_POSTGRES_PASSWORD=" + value
+) ||
+// Former Rails PostgreSQL template example.
+(
+  path == "apps/training-engine/config/database.yml" &&
+  rule == "generic-credential-uri" &&
+  value == "mypass" &&
+  line == '#   DATABASE_URL="postgres://myuser:' + value + '@localhost/somedatabase"'
+) ||
+// CocoaPods SPEC CHECKSUMS for React Native 0.89.1 and the original 0.87.1.
+(
+  path == "apps/mobile/ios/Podfile.lock" &&
+  rule == "generic-api-key" &&
+  line == "  React-cxxstableapi: " + value &&
+  value in [
+    "9e823f12456f1298917b98d6b9575241d61fa227",
+    "1e0ad8a5ecb7f2f5440c012798cf20bec6341c1f"
+  ]
+) ||
+// json/common.rb: serialization examples at two indentation levels.
+(
+  path == "apps/training-engine/sorbet/rbi/gems/json@3.3.1.rbi" &&
+  rule == "generic-password" &&
+  value == "0wn3d" &&
+  line in [
+    '  #     "admins": {"type": "Admin", ' + jsonKey + ': "' + value + '"}',
+    '    #     "admins": {"type": "Admin", ' + jsonKey + ': "' + value + '"}',
+    '  #      @attributes={"type"=>"Admin", ' + jsonKey + '=>"' + value + '"}>}',
+    '    #      @attributes={"type"=>"Admin", ' + jsonKey + '=>"' + value + '"}>}'
+  ]
+) ||
+// uri/generic.rb: password setter.
+(
+  path == "apps/training-engine/sorbet/rbi/gems/uri@1.1.4.rbi" &&
+  rule == "generic-password" &&
+  value == "V3ry_S3nsit1ve" &&
+  line == '  #   uri.password = "' + value + '"'
+) ||
+// active_model/secure_password.rb: recovery attribute and challenge examples.
+(
+  path == "apps/training-engine/sorbet/rbi/gems/activemodel@8.1.4.1.rbi" &&
+  rule == "generic-password" &&
+  (
+    (value == "recovery_password" && line == "  #     has_secure_password" + " :" + value + ", validations: false") ||
+    (value == "vr00m" && line == '  #   user.password = "' + value + '"') ||
+    (value == "42password" && line == '  #   user.recovery_password = "' + value + '"') ||
+    (value == "pwn3d" && line == '  #   user.update(' + rubyArg + ', password_challenge: "")         # => false, challenge doesn\'t authenticate') ||
+    (value == "nohack4u" && line == '  #   user.update(' + rubyArg + ', password_challenge: "vr00m") # => true')
+  )
+) ||
+(
+  path == "apps/training-engine/sorbet/rbi/gems/activerecord@8.1.4.1.rbi" &&
+  (
+    // connection_handling.rb and database_configurations/connection_url_resolver.rb
+    (rule == "generic-credential-uri" && (
+      (value == "mypass" && line == '  #     "postgres://myuser:' + value + '@localhost/somedatabase"') ||
+      (value == "bar" && line == '  #   url = "postgresql://foo:' + value + '@localhost:9000/foo_test?pool=5&timeout=3000"')
+    )) ||
+    (rule == "generic-password" && (
+      (value == "mypass" && line == '  #     ' + rubyArg + ',') ||
+      // secure_password.rb: authenticate_by examples.
+      (value == "abc123" && line in [
+        '  #   User.create(name: "John Doe", email: "jdoe@example.com", ' + rubyArg + ')',
+        '  #   User.authenticate_by(email: "jdoe@example.com", ' + rubyArg + ').name # => "John Doe" (in 373.4ms)',
+        '  #   User.authenticate_by(email: "wrong@example.com", ' + rubyArg + ')     # => nil (in 373.6ms)',
+        '  #   User.authenticate_by(' + rubyArg + ')        # => ArgumentError'
+      ]) ||
+      (value == "wrong" && line == '  #   User.authenticate_by(email: "jdoe@example.com", ' + rubyArg + ')       # => nil (in 373.9ms)') ||
+      // token_for.rb: password reset.
+      (value == "new password" && line == '  #   user.update!(' + rubyArg + ')')
+    ))
+  )
+) ||
+// action_controller/metal/http_authentication.rb: HTTP Basic example.
+(
+  path == "apps/training-engine/sorbet/rbi/gems/actionpack@8.1.4.1.rbi" &&
+  rule == "generic-password" &&
+  value == "secret" &&
+  line == '#       http_basic_authenticate_with name: "dhh", ' + rubyArg + ', except: :index'
+)
+'''
+
+[extend]
+useDefault = true

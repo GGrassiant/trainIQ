@@ -15,6 +15,18 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
  */
 const config = {
   watchFolders: [workspaceRoot],
+  server: {
+    enhanceMiddleware: middleware => (req, res, next) => {
+      if (req.url === '/__trainiq_dev' && process.env.TRAINIQ_DEV_IDENTITY) {
+        res.writeHead(204, {
+          'X-TrainIQ-Dev-Identity': process.env.TRAINIQ_DEV_IDENTITY,
+        });
+        res.end();
+        return;
+      }
+      return middleware(req, res, next);
+    },
+  },
   resolver: {
     nodeModulesPaths: [
       path.resolve(projectRoot, 'node_modules'),

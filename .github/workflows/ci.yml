@@ -10,6 +10,31 @@ permissions:
   contents: read
 
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Betterleaks 2.0.3
+        run: |
+          curl -fsSL https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz -o "$RUNNER_TEMP/betterleaks.tar.gz"
+          echo "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac  $RUNNER_TEMP/betterleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/betterleaks.tar.gz" -C "$RUNNER_TEMP" betterleaks
+          "$RUNNER_TEMP/betterleaks" version
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Test staged scanning
+        run: node --test scripts/betterleaks.test.mjs
+
+      - name: Scan Git history
+        run: |
+          unset BETTERLEAKS_CONFIG BETTERLEAKS_CONFIG_TOML BETTERLEAKS_IGNORE_FILE BETTERLEAKS_VALIDATE BETTERLEAKS_ANALYZE BETTERLEAKS_FINGERPRINT_HMAC_KEY
+          betterleaks git . --include=merges --config "$GITHUB_WORKSPACE/.betterleaks.toml" --no-allow-signatures --validate=false --analyze=false --redact --exit-code 1 --no-banner
+
   web:
     runs-on: ubuntu-latest
     steps:
@@ -29,6 +54,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Test development launcher
+        run: pnpm test:dev
 
       - name: Check generated design tokens
         run: pnpm --filter web tokens:check

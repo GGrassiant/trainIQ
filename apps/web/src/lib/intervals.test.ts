@@ -8,7 +8,7 @@ type IntervalsResponses = {
 };
 
 function mockIntervals({ athlete, wellness = {}, activities = [] }: IntervalsResponses) {
-  const fetchMock = vi.fn(async (url: string) => {
+  const fetchMock = vi.fn<(url: string, options: RequestInit) => Promise<Response>>(async (url) => {
     const { pathname } = new URL(url);
     if (pathname.includes("/wellness/")) {
       return Response.json(wellness);
@@ -37,6 +37,21 @@ describe("getTrainingOverview", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("sends credentials only to the Intervals HTTPS origin and refuses redirects", async () => {
+    const fetchMock = mockIntervals({ athlete: { timezone: "UTC" } });
+
+    await getTrainingOverview();
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    for (const [url, options] of fetchMock.mock.calls) {
+      expect(new URL(url).origin).toBe("https://intervals.icu");
+      expect(options.redirect).toBe("error");
+      expect(options.headers).toEqual({
+        Authorization: `Basic ${Buffer.from("API_KEY:test-key").toString("base64")}`,
+      });
+    }
   });
 
   it("requests the wellness record for the athlete's local day, not the server's", async () => {
