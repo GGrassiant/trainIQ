@@ -10,14 +10,20 @@ export function workflowFor(command, args) {
   if (args.includes("--help") || args.includes("-h")) {
     return { help: command, topic: command === "doctor" ? args.find(arg => !arg.startsWith("-")) : undefined };
   }
+  if (["dev", "ios", "android"].includes(command) && args.includes("--demo") && args.includes("--lan")) {
+    throw new Error("Demo mode cannot be combined with --lan.");
+  }
   let lan = false;
+  let demo = false;
   let address;
   let target;
   let targetType;
   const remaining = [];
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
-    if (arg === "--lan" && ["dev", "ios"].includes(command) && !lan) {
+    if (arg === "--demo" && ["dev", "ios", "android"].includes(command) && !demo) {
+      demo = true;
+    } else if (arg === "--lan" && ["dev", "ios"].includes(command) && !lan) {
       lan = true;
       if (args[index + 1] && !args[index + 1].startsWith("-")) address = args[++index];
     } else if (["--simulator", "--device", "--avd"].includes(arg) && ["ios", "android"].includes(command) && !targetType) {
@@ -31,12 +37,12 @@ export function workflowFor(command, args) {
       remaining.push(arg);
     }
   }
-  if (lan || targetType) {
+  if (lan || targetType || demo) {
     if (remaining.length || (command === "ios" && lan && targetType !== "device")
       || (command === "ios" && targetType === "device" && !lan)) {
       throw new Error("For physical iPhone use `pnpm ios --device [name-or-id] --lan [local-ipv4]`.");
     }
-    return { workflow: command, doctor: false, setup: false, lan, address, target, targetType };
+    return { workflow: command, doctor: false, setup: false, lan, ...(demo ? { demo } : {}), address, target, targetType };
   }
   if (command === "doctor" && args.length <= 1 && ["dev", "web", "ios", "android"].includes(args[0] ?? "dev")) {
     return { workflow: args[0] ?? "dev", doctor: true, setup: false };

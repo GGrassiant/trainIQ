@@ -51,6 +51,7 @@ test('renders the training state and recent activities', async () => {
   await renderScreen(Response.json(overview));
 
   expect(await screen.findByText('Current training state')).toBeOnTheScreen();
+  expect(screen.queryByText('Demo data')).toBeNull();
   expect(globalThis.fetch).toHaveBeenCalledWith(
     'http://localhost:3000/api/training-overview',
   );
@@ -64,6 +65,17 @@ test('renders the training state and recent activities', async () => {
   expect(screen.getByText('Morning ride')).toBeOnTheScreen();
   expect(screen.getByText('Oct 11 · Ride')).toBeOnTheScreen();
   expect(screen.getByText('64 min · Load 88')).toBeOnTheScreen();
+});
+
+test('shows the demo indicator only when the API marks the overview', async () => {
+  await renderScreen(
+    Response.json({
+      demo: true,
+      trainingState: { fitness: 48, fatigue: 55, form: -7 },
+      recentActivities: [],
+    }),
+  );
+  expect(await screen.findByText('Demo data')).toBeOnTheScreen();
 });
 
 test('shows zero values instead of treating them as missing', async () => {

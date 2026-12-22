@@ -10,14 +10,41 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { checkJavaScript, checkPnpm, doctorRuby, supportedNode, workflowFor } from "./dev-checks.mjs";
 import { databaseOptions, ownsDatabase, startDatabase } from "./dev-database.mjs";
-import { checkoutKey, hasServiceIdentity, metroReady, serviceIdentity } from "./dev-identity.mjs";
+import { checkoutKey, hasServiceIdentity, metroReady, serviceIdentity, webIdentity } from "./dev-identity.mjs";
 import { createDoctor } from "./dev-doctor.mjs";
 import { androidForwarding, doctorAndroidTarget, launchNative, nativeRunArgs, selectTarget } from "./dev-mobile.mjs";
 import { lanAddress } from "./dev-network.mjs";
 import { childProcess, classifyService, createSession, httpCheck, waitUntilReady } from "./dev-process.mjs";
 import { hasLogWriter, resolveLog, runLogs } from "./dev-logs.mjs";
-import { developmentMessages } from "./dev-ui.mjs";
+import { developmentMessages, mobileStackMessage } from "./dev-ui.mjs";
 import { isolatedGitEnv, temporaryGit } from "./test-git.mjs";
+
+test("demo options are explicit, loopback-only, and distinct from live identity", () => {
+  for (const command of ["dev", "ios", "android"]) {
+    assert.equal(workflowFor(command, ["--demo"]).demo, true);
+  }
+  assert.equal(workflowFor("ios", ["--demo", "--simulator", "Example"]).target, "Example");
+  assert.throws(() => workflowFor("dev", ["--demo", "--lan"]), /cannot be combined/);
+  assert.throws(() => workflowFor("ios", ["--lan", "--demo"]), /cannot be combined/);
+  for (const command of ["dev", "ios", "android"]) {
+    for (const args of [["--demo", "--lan"], ["--lan", "--demo"]]) {
+      assert.throws(() => workflowFor(command, args), /Demo mode cannot be combined with --lan\./);
+    }
+  }
+  assert.throws(() => workflowFor("web", ["--demo"]));
+  const config = { INTERVALS_API_KEY: "" };
+  const key = Buffer.alloc(32, 1);
+  const demo = webIdentity(key, process.cwd(), config, "127.0.0.1", true);
+  const live = webIdentity(key, process.cwd(), config, "127.0.0.1", false);
+  assert.equal(demo, webIdentity(key, process.cwd(), config, "127.0.0.1", true));
+  assert.equal(live, webIdentity(key, process.cwd(), config, "127.0.0.1"));
+  assert.notEqual(demo, live);
+});
+
+test("mobile stack guidance matches the selected mode", () => {
+  assert.match(mobileStackMessage(true), /Start `pnpm dev --demo`/);
+  assert.match(mobileStackMessage(false), /Start `pnpm dev`/);
+});
 
 // Pass env unchanged: sanitizing it here would hide installer regressions.
 function installHooks(root, env) {

@@ -15,6 +15,21 @@ const activities = [
 ];
 
 describe("activity translations", () => {
+  it.each([true, false])("renders the demo label only for marked data: %s", async (demo) => {
+    const overview = formatTrainingOverview({
+      ...(demo ? { demo: true as const } : {}),
+      trainingState: { fitness: 48, fatigue: 55, form: -7 },
+      recentActivities: [],
+    }, "en-US");
+    const rootRoute = createRootRoute();
+    const indexRoute = createRoute({
+      getParentRoute: () => rootRoute, path: "/", loader: () => overview, component: Route.options.component,
+    });
+    const router = createRouter({ history: createMemoryHistory({ initialEntries: ["/"] }), routeTree: rootRoute.addChildren([indexRoute]) });
+    await router.load();
+    const html = renderToStaticMarkup(<I18nextProvider i18n={createI18n("en")}><RouterProvider router={router} /></I18nextProvider>);
+    expect(html.includes("Demo data")).toBe(demo);
+  });
   it.each([
     ["en", "en-US", ["Ride", "Virtual ride", "Run", "Weight training"]],
     ["fr", "fr-FR", ["Vélo", "Vélo virtuel", "Course à pied", "Musculation"]],

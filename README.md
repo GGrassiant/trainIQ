@@ -43,6 +43,17 @@ Typography and responsive layout decisions stay in each app.
 
 ## Local development
 
+### Demo data
+
+After the full-stack setup below, run `pnpm dev --demo` to display synthetic
+training overview data without an Intervals.icu account or API key. Demo is
+loopback-only and cannot be combined with `--lan`. Only the overview is
+synthetic; Training Philosophy changes still persist in the local database.
+Stop the existing Web listener before switching between demo and live modes.
+The `doctor` commands check normal mode and do not match a demo Web listener.
+For Mobile, start the demo stack first, then use `pnpm ios --demo` or
+`pnpm android --demo` in another terminal.
+
 ### First-time setup
 
 Already set up? Skip to [daily startup](#daily-startup).
