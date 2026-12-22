@@ -20,7 +20,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
-gem "sorbet-runtime", "0.6.13758"
+gem "sorbet-runtime", "0.6.13796"
 
 group :test do
   gem "json_schemer", "2.5.0", require: false
@@ -42,6 +42,6 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
-  gem "sorbet", "0.6.13758", require: false
+  gem "sorbet", "0.6.13796", require: false
   gem "tapioca", "0.20.0", require: false
 end
