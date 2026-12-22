@@ -1,10 +1,10 @@
 # TrainIQ mobile
 
 React Native Community CLI app. Install JS dependencies from the
-[first-time setup](../../README.md#first-time-setup) first. The development app
+[first-time setup](../../docs/development.md#first-time-setup) first. The development app
 calls the Web API on the same host as Metro, port 3000. The app needs no
 environment file or credentials. See
-[Web configuration](../../README.md#web-configuration) for live data.
+[Web configuration](../../docs/development.md#web-configuration) for live data.
 My Profile's training targets also require the local Training Engine and
 PostgreSQL. The Mobile API and Rails remain restricted to trusted local
 development and use the synthetic athlete configured on Web.
@@ -72,7 +72,7 @@ available until Ctrl+C. It does not change signing or stop an emulator.
 ADB forwarding. `pnpm ios` uses an available iOS simulator, preferring a
 booted one. Both launch commands use Metro on port 8081.
 
-For the [manual workflow](../../README.md#manual-service-commands), Android
+For the [manual workflow](../../docs/development.md#manual-service-commands), Android
 reverse forwarding lets the device reach Metro and Web via
 `localhost` while the servers stay on loopback. If multiple devices are
 connected, use `adb devices` to find the serial, run both forwarding commands as
@@ -121,7 +121,7 @@ close and reopen the application.
 
 ### Manual physical iPhone setup
 
-Start PostgreSQL and Rails as in [manual service commands](../../README.md#manual-service-commands);
+Start PostgreSQL and Rails as in [manual service commands](../../docs/development.md#manual-service-commands);
 both remain bound to loopback. Stop any existing Web and Metro processes first.
 The following commands assume Wi-Fi is `en0`. From the repository root, in
 separate terminals, start Web and Metro on the Mac's Wi-Fi address only:
@@ -155,7 +155,7 @@ address as Web. No address or signing information needs to be committed.
 
 For the usual simulator and Android USB workflows, stop these LAN-bound
 processes and restart Web and Metro on loopback using
-[daily startup](../../README.md#daily-startup). Android emulator setups without
+[daily startup](../../docs/development.md#daily-startup). Android emulator setups without
 USB reverse can use the emulator host `10.0.2.2` for Metro and the API; the
 existing `adb reverse` workflow continues to use `localhost`.
 
@@ -176,8 +176,8 @@ the debug signing configuration and must be configured for real release signing.
 The Training Engine's philosophy routes are currently available only in
 development and test, so a production endpoint alone is not sufficient.
 
-See [daily shutdown](../../README.md#daily-shutdown) and the
-[workspace checks](../../README.md#verification) for Jest, lint, formatting,
+See [daily shutdown](../../docs/development.md#daily-shutdown) and the
+[workspace checks](../../docs/development.md#verification) for Jest, lint, formatting,
 and type checking.
 
 ## Training Philosophy haptics
